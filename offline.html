@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Print Sheet">
+  <meta name="application-name" content="Print Sheet">
+  <title>Print Sheet</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --desk-bg: #f3f0e8;
+  --desk-grid: rgba(139, 115, 85, 0.06);
+  --surface: #fbfaf6;
+  --paper-bg: #ffffff;
+  --ink: #2c2925;
+  --ink-muted: #6f6a61;
+  --ink-faint: #9b958a;
+  --border: #dcd6ca;
+  --border-strong: #c4bba9;
+  --accent: #3d3832;
+  --accent-hover: #26231f;
+  --accent-soft: #eae5da;
+  --danger: #9e3f35;
+  --shadow-paper: 0 10px 28px rgba(44, 41, 37, 0.10), 0 2px 6px rgba(44, 41, 37, 0.06);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--desk-bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--safe-top) + 10px);
+  padding-bottom: calc(var(--safe-bottom) + 12px);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background-image:
+    linear-gradient(to right, var(--desk-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--desk-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 16px 8px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.version-badge {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: text;
+}
+
+.author-tag {
+  color: var(--ink-faint);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.privacy-pill {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.icon-btn:hover {
+  background: #ffffff;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn:focus-visible,
+.template-btn:focus-visible,
+.primary-btn:focus-visible,
+.text-btn:focus-visible,
+.chip-btn:focus-visible,
+.slot-action-btn:focus-visible,
+.other-apps-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Main workspace (Mobile-first stacked) */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.desk-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  gap: 10px;
+}
+
+/* Template selector */
+.template-bar {
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+  justify-content: center;
+}
+
+.template-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.template-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.template-btn:hover {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.template-btn[aria-selected="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Physical paper stage */
+.paper-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 4px 0;
+}
+
+.paper-sheet {
+  position: relative;
+  background: var(--paper-bg);
+  border-radius: 3px;
+  box-shadow: var(--shadow-paper);
+  border: 1px solid rgba(44, 41, 37, 0.08);
+  overflow: hidden;
+  transition: aspect-ratio 0.2s ease;
+}
+
+/* A4 portrait: 210 / 297 */
+.paper-sheet[data-ratio="a4"] {
+  aspect-ratio: 210 / 297;
+  height: min(50dvh, 470px);
+  max-width: calc(100vw - 36px);
+}
+
+/* 4x6 photo landscape: 152.4 / 101.6 = 3 / 2 */
+.paper-sheet[data-ratio="4x6"] {
+  aspect-ratio: 3 / 2;
+  width: min(calc(100vw - 36px), 460px);
+  max-height: 46dvh;
+}
+
+.paper-meta {
+  position: absolute;
+  top: 2.2%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-footer-mark {
+  position: absolute;
+  bottom: 1.8%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  color: rgba(155, 149, 138, 0.72);
+  pointer-events: none;
+}
+
+.paper-slots {
+  position: absolute;
+  inset: 0;
+}
+
+/* Individual physical slot */
+.sheet-slot {
+  position: absolute;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 4px;
+  background: #faf9f5;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sheet-slot:hover {
+  border-color: var(--accent);
+  background: #f4f1e8;
+}
+
+.sheet-slot.is-dragover {
+  border-style: solid;
+  border-color: var(--accent);
+  background: #ece7db;
+}
+
+.sheet-slot.has-image {
+  border-style: solid;
+  border-color: rgba(44, 41, 37, 0.14);
+  background: #ffffff;
+}
+
+.slot-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  padding: 6px;
+  pointer-events: none;
+}
+
+.slot-plus {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.slot-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.slot-dim {
+  font-size: 0.6rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.slot-tools {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+}
+
+.slot-action-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(44, 41, 37, 0.78);
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.slot-action-btn:hover {
+  background: rgba(25, 23, 20, 0.92);
+}
+
+.slot-action-btn:active {
+  transform: scale(0.92);
+}
+
+/* 4x6 photo sheet tiled preview */
+.photo-grid-slot {
+  border-style: dashed;
+}
+
+.photo-grid-slot.has-image {
+  border-style: none;
+  background: #ffffff;
+}
+
+/* Control panel */
+.control-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.switch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--ink);
+  padding: 4px 2px;
+  min-height: 36px;
+}
+
+.switch-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch-track {
+  width: 38px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  position: relative;
+  transition: background-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.switch-chip input:checked + .switch-track {
+  background: var(--accent);
+}
+
+.switch-chip input:checked + .switch-track::after {
+  transform: translateX(16px);
+}
+
+.switch-chip input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.watermark-drawer {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watermark-drawer[hidden] {
+  display: none;
+}
+
+.watermark-input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.watermark-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+}
+
+.primary-btn:active {
+  transform: scale(0.99);
+}
+
+.primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  min-height: 32px;
+}
+
+.text-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.text-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.text-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.danger-text:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.dot-sep {
+  color: var(--border-strong);
+  font-size: 0.8rem;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 22px);
+  transform: translateX(-50%);
+  background: rgba(44, 41, 37, 0.92);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+/* Help Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(44, 41, 37, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  max-height: 85dvh;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.modal-body p {
+  margin: 0 0 12px;
+}
+
+.modal-body p:last-child {
+  margin-bottom: 0;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: #f5f2ea;
+  text-align: center;
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.lang-select {
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0 10px;
+  font-size: 0.88rem;
+  max-width: 65%;
+}
+
+.help-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.secondary-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondary-pill-btn:hover {
+  background: var(--accent-soft);
+}
+
+.help-subtext {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0 0 4px !important;
+}
+
+.help-status {
+  font-size: 0.8rem;
+  color: var(--ink);
+  min-height: 1em;
+}
+
+.license-row {
+  margin-top: 10px !important;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.license-row a {
+  color: var(--ink-muted);
+}
+
+.other-apps-link {
+  display: inline-block;
+  padding: 6px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.other-apps-link:hover {
+  background: var(--accent-soft);
+}
+
+/* Responsive visibility helpers */
+.desktop-only {
+  display: none;
+}
+
+.mobile-only {
+  display: flex;
+}
+
+/* Tablet & Desktop balanced two-column layout */
+@media (min-width: 820px) {
+  .desktop-only {
+    display: block;
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
+  .top-bar {
+    padding: 8px 28px 10px;
+  }
+
+  .workspace {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: 28px;
+    padding: 4px 28px 18px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .desk-area {
+    flex: 1.25;
+    justify-content: center;
+  }
+
+  .paper-sheet[data-ratio="a4"] {
+    height: min(calc(100dvh - 110px), 760px);
+    max-width: 100%;
+  }
+
+  .paper-sheet[data-ratio="4x6"] {
+    width: min(56vw, 660px);
+    max-height: calc(100dvh - 130px);
+  }
+
+  .control-panel {
+    width: 340px;
+    align-self: center;
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .template-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .template-grid .template-btn {
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .privacy-pill {
+    display: none;
+  }
+}
+
+/* Print output */
+.print-only-container {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-shell,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+  }
+
+  .print-only-container img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
+        <span class="version-badge" dir="ltr" id="version-badge">v001 <span class="author-tag">by TaiOne</span></span>
+      </div>
+      <div class="top-actions">
+        <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
+        <button type="button" class="icon-btn help-btn" id="help-btn" aria-label="Help" aria-haspopup="dialog" aria-controls="help-modal">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="desk-area" aria-label="Paper preview">
+        <div class="template-bar mobile-only" role="tablist" aria-label="Sheet layout" id="template-bar-mobile"></div>
+
+        <div class="paper-stage" id="paper-stage">
+          <div class="paper-sheet" id="paper-sheet" data-ratio="a4">
+            <div class="paper-meta" id="paper-meta" aria-hidden="true">A4 · 210 × 297 mm · 1:1 true scale</div>
+            <div class="paper-slots" id="paper-slots"></div>
+            <div class="paper-footer-mark" id="paper-footer-mark" data-text="paperFooter" aria-hidden="true">Processed locally · Not saved</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="Layout and export controls">
+        <div class="panel-block desktop-only">
+          <div class="section-label" data-text="paperSection">Sheet layout</div>
+          <div class="template-grid" role="tablist" aria-label="Sheet layout" id="template-bar-desktop"></div>
+        </div>
+
+        <div class="panel-block adjustments-block">
+          <div class="toggle-row">
+            <label class="switch-chip" for="toggle-watermark">
+              <input type="checkbox" id="toggle-watermark">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text" data-text="watermarkToggle">Watermark</span>
+            </label>
+
+            <label class="switch-chip" for="toggle-bw">
+              <input type="checkbox" id="toggle-bw">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text" data-text="bwToggle">B&amp;W Photocopy</span>
+            </label>
+          </div>
+
+          <div class="watermark-drawer" id="watermark-drawer" hidden>
+            <label class="sr-only" for="watermark-input" data-text="watermarkToggle">Watermark</label>
+            <input type="text" id="watermark-input" class="watermark-input" maxlength="28" placeholder="Watermark text, e.g. For application only">
+            <div class="preset-chips" id="watermark-presets" aria-label="Watermark presets">
+              <button type="button" class="chip-btn" data-preset-key="preset1">For application only</button>
+              <button type="button" class="chip-btn" data-preset-key="preset2">For ID verification only</button>
+              <button type="button" class="chip-btn" data-preset-key="preset3">Not for other use</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block export-block">
+          <button type="button" class="primary-btn" id="btn-export-pdf">
+            <span id="btn-export-pdf-label">Download Print PDF (A4)</span>
+          </button>
+
+          <div class="secondary-actions">
+            <button type="button" class="text-btn" id="btn-export-jpg" data-text="exportJpg">Save JPG</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn" id="btn-print" data-text="printBtn">Print</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn danger-text" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <input type="file" id="file-input" accept="image/*" hidden>
+  </div>
+
+  <!-- Print-only crisp canvas image -->
+  <div class="print-only-container" id="print-only-container" aria-hidden="true">
+    <img id="print-only-img" alt="">
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-modal-title" data-text="helpTitle">How to use</h2>
+        <button type="button" class="icon-btn close-btn" id="help-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lang-row">
+          <label for="language-select" data-text="languageLabel">Language</label>
+          <select id="language-select" class="lang-select" aria-label="Language"></select>
+        </div>
+
+        <p id="help-p1"></p>
+        <p id="help-p2"></p>
+        <p id="help-p3"></p>
+        <p id="help-p4"></p>
+        <p id="help-p5"></p>
+
+        <div class="help-section">
+        <p data-text="fixedVersion"></p>
+        </div>
+
+        <p class="license-row"><details dir="ltr" lang="en"><summary>MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details> · TaiOne</p>
+      </div>
+      <div class="modal-footer">
+        <a class="other-apps-link" id="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" aria-label="View TaiOne's other web apps (opens in new tab)" data-text="otherApps">View TaiOne's other web apps ↗</a>
+      </div>
+    </div>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const LOCALE_NAMES = {
+  en: 'English',
+  'zh-TW': '繁體中文',
+  'zh-CN': '简体中文',
+  ja: '日本語',
+  ko: '한국어',
+  es: 'Español',
+  pt: 'Português',
+  fr: 'Français',
+  de: 'Deutsch',
+  it: 'Italiano',
+  ru: 'Русский',
+  tr: 'Türkçe',
+  ar: 'العربية',
+  hi: 'हिन्दी',
+  bn: 'বাংলা',
+  id: 'Bahasa Indonesia',
+  vi: 'Tiếng Việt',
+  th: 'ไทย'
+};
+
+const messages = {
+  en: {
+    appName: 'Print Sheet',
+    description: 'Zero-upload, offline 1:1 A4 & 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.',
+    privacyPill: 'Local only · No upload',
+    helpLabel: 'Help',
+    closeLabel: 'Close',
+    languageLabel: 'Language',
+    autoLang: 'Auto detect',
+    paperSection: 'Sheet layout',
+    tplIdBoth: 'ID Front & Back',
+    tplIdPassbook: 'ID + Passbook',
+    tplReceipts4: '4 Receipts',
+    tplPhoto4x6: '4×6 ID Photos',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 true scale',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4-up grid',
+    meta4x6: '4×6 Photo · 8 × 2-inch (35 × 45 mm)',
+    paperFooter: 'Processed locally · Not saved',
+    slotFront: 'ID Front',
+    slotBack: 'ID Back',
+    slotBook: 'Passbook / Passport',
+    slotReceipt: 'Receipt',
+    slotPortrait: 'Tap to pick 1 photo (tiles 8 copies)',
+    watermarkToggle: 'Watermark',
+    bwToggle: 'B&W Photocopy',
+    watermarkPlaceholder: 'Watermark text, e.g. For application only',
+    preset1: 'For application only',
+    preset2: 'For ID verification only',
+    preset3: 'Not for other use',
+    exportPdfPrefix: 'Download Print PDF',
+    exportJpg: 'Save JPG',
+    printBtn: 'Print',
+    clearBtn: 'Clear',
+    toastNeedPhoto: 'Tap a dashed frame on the sheet to add at least one photo first.',
+    toastPdfDone: 'Saved 1:1 print-ready PDF.',
+    toastJpgDone: 'Saved 300 DPI JPG image.',
+    toastCleared: 'Cleared all photos from the sheet.',
+    toastLoadError: 'Could not read that image. Please try another file.',
+    rotateTitle: 'Rotate 90°',
+    fitCoverTitle: 'Fill frame (tap for full fit)',
+    fitContainTitle: 'Full fit (tap to fill frame)',
+    removeTitle: 'Remove photo',
+    helpTitle: 'How to use',
+    helpP1: '<strong>Add photos:</strong> Tap any dashed frame to take or choose a photo (drag and drop works on desktop). Photos align automatically to true millimeter dimensions.',
+    helpP2: '<strong>Adjust & protect:</strong> Use the corner buttons to <strong>rotate 90°</strong>, toggle <strong>fill/fit</strong>, or remove a photo. Turn on <strong>Watermark</strong> for diagonal text and <strong>B&W Photocopy</strong> for crisp black-and-white prints.',
+    helpP3: '<strong>Print at 1:1 scale:</strong> Tap <strong>Download Print PDF</strong> for a 300 DPI true-size PDF (print at "Actual size / 100%"). The 4×6 layout tiles 1 portrait into 8 standard 35×45 mm photos.',
+    helpP4: '<strong>Privacy & offline:</strong> Everything runs <strong>locally in your browser</strong> with zero uploads. Photos stay in memory only and vanish when you reload or close the page.',
+    helpP5: '<strong>Add to Home Screen:</strong> In iPhone/iPad Safari tap Share → <strong>Add to Home Screen</strong>; in Android Chrome tap Menu → <strong>Install app</strong>.',
+    checkUpdate: 'Check for updates & install',
+    browserUpdates: 'Browser tabs check for updates automatically when online.',
+    updates: 'Installed app updates only when you tap Check for updates & install.',
+    checking: 'Checking for updates…',
+    latest: 'Already on the latest version.',
+    updated: 'Updated. Reopen or reload to apply.',
+    updateFailed: 'Update check failed. Keeping current version.',
+    downloadOffline: 'Download single-file offline HTML',
+    offlineHint: 'Save a standalone HTML copy (Ctrl+S / ⌘S) that works without internet.',
+    fixedVersion: 'This standalone offline file stays on its saved version.',
+    otherApps: "View TaiOne's other web apps ↗",
+    otherAppsAria: "View TaiOne's other web apps (opens in new tab)"
+  },
+  'zh-TW': {
+    appName: '影印台紙',
+    description: '本機零上傳！將證件與收據 1:1 排進 A4／4×6，一鍵加防盜浮水印與黑白影印風，直接產出超商可印 PDF。',
+    privacyPill: '本機處理・不上傳',
+    helpLabel: '使用說明',
+    closeLabel: '關閉',
+    languageLabel: '語言',
+    autoLang: '自動偵測',
+    paperSection: '紙張版型',
+    tplIdBoth: '證件正反',
+    tplIdPassbook: '證件+存摺',
+    tplReceipts4: '收據 4 格',
+    tplPhoto4x6: '大頭照 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 實尺寸',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 格拼頁',
+    meta4x6: '4×6 相紙 · 8 張標準 2 吋（35 × 45 mm）',
+    paperFooter: '本機運算・不留底',
+    slotFront: '證件正面',
+    slotBack: '證件反面',
+    slotBook: '存摺封面／護照',
+    slotReceipt: '收據',
+    slotPortrait: '點此放入 1 張大頭照（自動排滿 8 張）',
+    watermarkToggle: '防盜浮水印',
+    bwToggle: '黑白影印風',
+    watermarkPlaceholder: '輸入浮水印文字，例如：僅供申請使用',
+    preset1: '僅供申請使用',
+    preset2: '僅供核對身分',
+    preset3: '禁止轉作他用',
+    exportPdfPrefix: '下載可列印 PDF',
+    exportJpg: '存成圖片 JPG',
+    printBtn: '直接列印',
+    clearBtn: '清空照片',
+    toastNeedPhoto: '請先點選紙面上的虛線框放入至少一張照片',
+    toastPdfDone: '已產生 1:1 實尺寸 PDF，可直接送超商列印',
+    toastJpgDone: '已儲存 300 DPI 高解析度圖片',
+    toastCleared: '已清空紙面照片',
+    toastLoadError: '無法讀取這張圖片，請換一張試試',
+    rotateTitle: '旋轉 90°',
+    fitCoverTitle: '目前為滿版裁切，點此切換完整顯示',
+    fitContainTitle: '目前為完整顯示，點此切換滿版裁切',
+    removeTitle: '移除此張照片',
+    helpTitle: '使用說明',
+    helpP1: '<strong>放入照片：</strong>點選紙面上的虛線框即可拍照或選取照片（電腦可直接拖放進框）。系統會依真實公釐尺寸自動對齊。',
+    helpP2: '<strong>微調與浮水印：</strong>放入後可點右上角<strong>旋轉 90°</strong>、切換<strong>滿版／完整顯示</strong>或移除。開啟<strong>防盜浮水印</strong>會加上斜紋文字；<strong>黑白影印風</strong>可提亮底色，超商印黑白更清晰省錢。',
+    helpP3: '<strong>超商 1:1 列印：</strong>按<strong>下載可列印 PDF</strong> 產出 300 DPI 實尺寸檔案，列印時選「實際大小／100%」即為 1:1。大頭照 4×6 只需選 1 張，自動排滿 8 張 2 吋照。',
+    helpP4: '<strong>隱私與離線安心：</strong>所有處理都在<strong>本機瀏覽器完成</strong>、零上傳。照片僅存記憶體，重整或關閉網頁自動清空。',
+    helpP5: '<strong>加入主畫面：</strong>iPhone／iPad Safari 點「分享」→「<strong>加入主畫面</strong>」；Android Chrome 點選單 →「<strong>安裝並建立捷徑</strong>」。',
+    checkUpdate: '檢查更新並安裝',
+    browserUpdates: '一般瀏覽器分頁連網開啟時會自動檢查更新。',
+    updates: '主畫面安裝版只在點擊「檢查更新並安裝」時更新。',
+    checking: '正在檢查更新…',
+    latest: '目前已是最新版本。',
+    updated: '已更新完成，請重新開啟套用新版。',
+    updateFailed: '檢查更新失敗，保留目前版本。',
+    downloadOffline: '下載單檔離線版 HTML',
+    offlineHint: '可按 Ctrl+S / ⌘S 或點此保存獨立單檔，斷網也能直接使用。',
+    fixedVersion: '此為單檔離線副本，固定保留下載當時的版本。',
+    otherApps: '查看 TaiOne 的其他應用程式 ↗',
+    otherAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）'
+  },
+  'zh-CN': {
+    appName: '复印台纸',
+    description: '本地零上传！将证件与票据 1:1 排进 A4／4×6，一键加防盗水印与黑白复印风，直接导出可打印 PDF。',
+    privacyPill: '本地处理・不上传',
+    helpLabel: '使用说明',
+    closeLabel: '关闭',
+    languageLabel: '语言',
+    autoLang: '自动检测',
+    paperSection: '纸张版式',
+    tplIdBoth: '证件正反面',
+    tplIdPassbook: '证件+存折',
+    tplReceipts4: '票据 4 格',
+    tplPhoto4x6: '证件照 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 实尺寸',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 格拼页',
+    meta4x6: '4×6 相纸 · 8 张 2 寸（35 × 45 mm）',
+    paperFooter: '本地运算・不留底',
+    slotFront: '证件正面',
+    slotBack: '证件反面',
+    slotBook: '存折封面／护照',
+    slotReceipt: '票据',
+    slotPortrait: '点此放入 1 张证件照（自动排满 8 张）',
+    watermarkToggle: '防盗水印',
+    bwToggle: '黑白复印风',
+    watermarkPlaceholder: '输入水印文字，例如：仅供申请使用',
+    preset1: '仅供申请使用',
+    preset2: '仅供核对身份',
+    preset3: '禁止转作他用',
+    exportPdfPrefix: '下载可打印 PDF',
+    exportJpg: '保存图片 JPG',
+    printBtn: '直接打印',
+    clearBtn: '清空照片',
+    toastNeedPhoto: '请先点击纸面上的虚线框放入至少一张照片',
+    toastPdfDone: '已生成 1:1 实尺寸 PDF，可直接打印',
+    toastJpgDone: '已保存 300 DPI 高清图片',
+    toastCleared: '已清空纸面照片',
+    toastLoadError: '无法读取该图片，请换一张重试',
+    rotateTitle: '旋转 90°',
+    fitCoverTitle: '当前为铺满裁切，点击切换完整显示',
+    fitContainTitle: '当前为完整显示，点击切换铺满裁切',
+    removeTitle: '移除此照片',
+    helpTitle: '使用说明',
+    helpP1: '<strong>放入照片：</strong>点击纸面上的虚线框即可拍照或选择照片（电脑支持直接拖入），按真实毫米尺寸自动对齐。',
+    helpP2: '<strong>微调与水印：</strong>放入后可点右上角<strong>旋转 90°</strong>、切换<strong>铺满／完整显示</strong>或移除。开启<strong>防盗水印</strong>添加斜纹文字，<strong>黑白复印风</strong>让打印更清晰。',
+    helpP3: '<strong>1:1 实尺寸打印：</strong>点击<strong>下载可打印 PDF</strong> 生成 300 DPI 标准尺寸文件，打印时选“实际大小／100%”。4×6 版式只需选 1 张，自动排满 8 张 2 寸照。',
+    helpP4: '<strong>隐私与离线：</strong>全部在<strong>本地浏览器完成</strong>、零上传。照片仅存内存，刷新或关闭页面即自动清空。',
+    helpP5: '<strong>添加到主屏幕：</strong>iPhone／iPad Safari 点“分享”→“<strong>添加到主屏幕</strong>”；Android Chrome 点菜单 →“<strong>安装应用</strong>”。',
+    checkUpdate: '检查更新并安装',
+    browserUpdates: '浏览器标签页联网打开时会自动检查更新。',
+    updates: '主屏幕安装版仅在点击“检查更新并安装”时更新。',
+    checking: '正在检查更新…',
+    latest: '当前已是最新版本。',
+    updated: '已更新完成，请重新打开以应用新版。',
+    updateFailed: '检查更新失败，保留当前版本。',
+    downloadOffline: '下载单文件离线版 HTML',
+    offlineHint: '可按 Ctrl+S / ⌘S 或点此保存独立单文件，断网也可直接使用。',
+    fixedVersion: '此为单文件离线副本，固定保留下载时的版本。',
+    otherApps: '查看 TaiOne 的其他应用 ↗',
+    otherAppsAria: '查看 TaiOne 的其他应用（新标签页打开）'
+  },
+  ja: {
+    appName: '印刷レイアウト紙',
+    description: '完全オフライン・アップロード不要。身分証や領収書をA4/4×6に原寸配置し、透かし入り印刷用PDFを作成。',
+    privacyPill: '端末内処理・送信なし',
+    helpLabel: 'ヘルプ',
+    closeLabel: '閉じる',
+    languageLabel: '言語',
+    autoLang: '自動検出',
+    paperSection: '用紙レイアウト',
+    tplIdBoth: '身分証 表裏',
+    tplIdPassbook: '身分証＋通帳',
+    tplReceipts4: '領収書 4分割',
+    tplPhoto4x6: '証明写真 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · 原寸 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4分割',
+    meta4x6: '4×6 写真 · 35×45 mm × 8枚',
+    paperFooter: '端末内処理・保存なし',
+    slotFront: '表面',
+    slotBack: '裏面',
+    slotBook: '通帳・パスポート',
+    slotReceipt: '領収書',
+    slotPortrait: '写真を1枚選択（自動で8枚配置）',
+    watermarkToggle: '透かし文字',
+    bwToggle: '白黒コピー風',
+    watermarkPlaceholder: '例：申請手続き専用',
+    preset1: '申請手続き専用',
+    preset2: '本人確認のみ使用',
+    preset3: '目的外使用禁止',
+    exportPdfPrefix: '印刷用 PDF を保存',
+    exportJpg: 'JPG 保存',
+    printBtn: '印刷',
+    clearBtn: 'クリア',
+    toastNeedPhoto: '点線枠をタップして写真を1枚以上追加してください',
+    toastPdfDone: '原寸 1:1 の印刷用 PDF を保存しました',
+    toastJpgDone: '300 DPI の JPG 画像を保存しました',
+    toastCleared: '写真をすべてクリアしました',
+    toastLoadError: '画像を読み込めませんでした',
+    rotateTitle: '90°回転',
+    fitCoverTitle: '枠に合わせる（全体表示へ切替）',
+    fitContainTitle: '全体表示（枠に合わせるへ切替）',
+    removeTitle: '削除',
+    helpTitle: '使い方',
+    helpP1: '<strong>写真を追加：</strong>点線枠をタップして撮影または選択します（PCはドラッグ＆ドロップ対応）。実際のミリ寸法で自動配置されます。',
+    helpP2: '<strong>調整と透かし：</strong>右上のボタンで<strong>90°回転</strong>・<strong>表示切替</strong>・削除が可能。<strong>透かし文字</strong>や<strong>白黒コピー風</strong>もワンタップで切替できます。',
+    helpP3: '<strong>原寸印刷：</strong><strong>印刷用 PDF を保存</strong>で 300 DPI PDF を出力し、「実際のサイズ／100%」で印刷してください。',
+    helpP4: '<strong>プライバシー：</strong>処理はすべて<strong>ブラウザ内で完結</strong>し送信しません。ページを閉じると写真は自動消去されます。',
+    helpP5: '<strong>ホーム画面に追加：</strong>Safariは共有→<strong>ホーム画面に追加</strong>、Chromeはメニュー→<strong>アプリをインストール</strong>。',
+    checkUpdate: '更新を確認してインストール',
+    browserUpdates: 'ブラウザ版はオンライン時に自動で更新を確認します。',
+    updates: 'ホーム画面版は手動で更新を確認した時のみ更新されます。',
+    checking: '更新を確認中…',
+    latest: '最新バージョンです。',
+    updated: '更新しました。再読み込みで反映されます。',
+    updateFailed: '更新の確認に失敗しました。',
+    downloadOffline: 'オフライン用単一 HTML を保存',
+    offlineHint: 'Ctrl+S / ⌘S でネット不要の単一ファイルを保存できます。',
+    fixedVersion: 'このオフライン版は保存時のバージョンで固定されます。',
+    otherApps: 'TaiOne の他のアプリを見る ↗',
+    otherAppsAria: 'TaiOne の他のアプリを見る（新しいタブで開く）'
+  },
+  ko: {
+    appName: '인쇄 배치지',
+    description: '업로드 없는 완전 로컬 A4·4×6 실물 크기 배치 도구. 신분증·영수증에 워터마크를 넣고 인쇄용 PDF로 저장합니다.',
+    privacyPill: '로컬 처리 · 업로드 없음',
+    helpLabel: '도움말',
+    closeLabel: '닫기',
+    languageLabel: '언어',
+    autoLang: '자동 감지',
+    paperSection: '용지 레이아웃',
+    tplIdBoth: '신분증 앞뒤',
+    tplIdPassbook: '신분증+통장',
+    tplReceipts4: '영수증 4분할',
+    tplPhoto4x6: '증명사진 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 실물 크기',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4분할',
+    meta4x6: '4×6 인화지 · 35×45 mm × 8장',
+    paperFooter: '기기 내 처리 · 저장 안 함',
+    slotFront: '신분증 앞면',
+    slotBack: '신분증 뒷면',
+    slotBook: '통장 사본 / 여권',
+    slotReceipt: '영수증',
+    slotPortrait: '사진 1장 선택 (8장 자동 배열)',
+    watermarkToggle: '워터마크',
+    bwToggle: '흑백 복사 효과',
+    watermarkPlaceholder: '예: 신청서 제출용',
+    preset1: '신청서 제출용',
+    preset2: '본인 확인 전용',
+    preset3: '타 용도 사용 금지',
+    exportPdfPrefix: '인쇄용 PDF 저장',
+    exportJpg: 'JPG 저장',
+    printBtn: '인쇄',
+    clearBtn: '비우기',
+    toastNeedPhoto: '점선 칸을 눌러 사진을 한 장 이상 넣어 주세요',
+    toastPdfDone: '1:1 실물 크기 PDF를 저장했습니다',
+    toastJpgDone: '300 DPI JPG 이미지를 저장했습니다',
+    toastCleared: '사진을 모두 비웠습니다',
+    toastLoadError: '이미지를 불러올 수 없습니다',
+    rotateTitle: '90° 회전',
+    fitCoverTitle: '채우기 (전체 보기로 전환)',
+    fitContainTitle: '전체 보기 (채우기로 전환)',
+    removeTitle: '삭제',
+    helpTitle: '사용 방법',
+    helpP1: '<strong>사진 넣기:</strong> 점선 칸을 눌러 촬영하거나 사진을 선택하세요. 실제 밀리미터 크기로 자동 정렬됩니다.',
+    helpP2: '<strong>조정 및 워터마크:</strong> 우측 상단 버튼으로 <strong>90° 회전</strong>, <strong>맞춤 전환</strong>, 삭제가 가능합니다. <strong>워터마크</strong>와 <strong>흑백 복사 효과</strong>를 켜 보세요.',
+    helpP3: '<strong>실물 크기 인쇄:</strong> <strong>인쇄용 PDF 저장</strong> 후 인쇄 설정에서 "실제 크기 / 100%"로 출력하세요.',
+    helpP4: '<strong>개인정보 보호:</strong> 모든 작업은 <strong>브라우저 내부에서만</strong> 처리되며 새로고침 시 사진이 즉시 사라집니다.',
+    helpP5: '<strong>홈 화면에 추가:</strong> Safari 공유 → <strong>홈 화면에 추가</strong>, Chrome 메뉴 → <strong>앱 설치</strong>.',
+    checkUpdate: '업데이트 확인 및 설치',
+    browserUpdates: '브라우저 탭에서는 온라인 시 자동으로 업데이트를 확인합니다.',
+    updates: '설치된 앱은 업데이트 버튼을 누를 때만 갱신됩니다.',
+    checking: '업데이트 확인 중…',
+    latest: '최신 버전입니다.',
+    updated: '업데이트되었습니다. 다시 열어 적용하세요.',
+    updateFailed: '업데이트 확인에 실패했습니다.',
+    downloadOffline: '오프라인 단일 HTML 저장',
+    offlineHint: 'Ctrl+S / ⌘S로 인터넷 없이 쓰는 단일 파일을 저장할 수 있습니다.',
+    fixedVersion: '이 오프라인 파일은 저장된 버전을 유지합니다.',
+    otherApps: 'TaiOne의 다른 웹 앱 보기 ↗',
+    otherAppsAria: 'TaiOne의 다른 웹 앱 보기 (새 탭에서 열기)'
+  },
+  es: {
+    appName: 'Hoja de Impresión',
+    description: 'Maquetador A4 y 4×6 a escala 1:1 sin subir archivos. Coloca documentos o recibos con marca de agua y exporta PDF.',
+    privacyPill: 'Local · Sin subir nada',
+    helpLabel: 'Ayuda',
+    closeLabel: 'Cerrar',
+    languageLabel: 'Idioma',
+    autoLang: 'Detección automática',
+    paperSection: 'Diseño de hoja',
+    tplIdBoth: 'DNI Cara y Dorso',
+    tplIdPassbook: 'DNI + Libreta',
+    tplReceipts4: '4 Recibos',
+    tplPhoto4x6: 'Fotos 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Escala 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 espacios',
+    meta4x6: 'Foto 4×6 · 8 fotos (35 × 45 mm)',
+    paperFooter: 'Proceso local · Sin guardado',
+    slotFront: 'Anverso',
+    slotBack: 'Reverso',
+    slotBook: 'Libreta / Pasaporte',
+    slotReceipt: 'Recibo',
+    slotPortrait: 'Toca para elegir 1 foto (8 copias)',
+    watermarkToggle: 'Marca de agua',
+    bwToggle: 'Fotocopia B/N',
+    watermarkPlaceholder: 'Ej.: Solo para trámite',
+    preset1: 'Solo para trámite',
+    preset2: 'Solo verificación de ID',
+    preset3: 'Prohibido otro uso',
+    exportPdfPrefix: 'Descargar PDF',
+    exportJpg: 'Guardar JPG',
+    printBtn: 'Imprimir',
+    clearBtn: 'Limpiar',
+    toastNeedPhoto: 'Añade al menos una foto en la hoja primero.',
+    toastPdfDone: 'PDF a escala 1:1 guardado.',
+    toastJpgDone: 'Imagen JPG de 300 DPI guardada.',
+    toastCleared: 'Fotos borradas de la hoja.',
+    toastLoadError: 'No se pudo leer esa imagen.',
+    rotateTitle: 'Girar 90°',
+    fitCoverTitle: 'Rellenar (toca para ajustar)',
+    fitContainTitle: 'Ajustar (toca para rellenar)',
+    removeTitle: 'Quitar foto',
+    helpTitle: 'Cómo usar',
+    helpP1: '<strong>Añadir fotos:</strong> Toca un recuadro para tomar o elegir una foto. Se ajusta automáticamente al tamaño real en milímetros.',
+    helpP2: '<strong>Ajustar y proteger:</strong> Usa los botones de la esquina para <strong>girar 90°</strong>, cambiar <strong>relleno/ajuste</strong> o quitar. Activa <strong>Marca de agua</strong> y <strong>Fotocopia B/N</strong>.',
+    helpP3: '<strong>Impresión 1:1:</strong> Pulsa <strong>Descargar PDF</strong> e imprime al "Tamaño real / 100%".',
+    helpP4: '<strong>Privacidad:</strong> Todo se procesa <strong>en tu dispositivo</strong> sin subir nada. Las fotos se borran al recargar.',
+    helpP5: '<strong>Añadir a inicio:</strong> En Safari comparte → <strong>Añadir a pantalla de inicio</strong>; en Chrome menú → <strong>Instalar app</strong>.',
+    checkUpdate: 'Buscar e instalar actualizaciones',
+    browserUpdates: 'Las pestañas buscan actualizaciones automáticamente al conectar.',
+    updates: 'La app instalada solo actualiza cuando pulsas el botón.',
+    checking: 'Buscando actualizaciones…',
+    latest: 'Ya tienes la última versión.',
+    updated: 'Actualizado. Vuelve a abrir para aplicar.',
+    updateFailed: 'No se pudo comprobar actualizaciones.',
+    downloadOffline: 'Descargar HTML sin conexión',
+    offlineHint: 'Guarda una copia independiente (Ctrl+S / ⌘S) para usar sin internet.',
+    fixedVersion: 'Este archivo sin conexión mantiene su versión guardada.',
+    otherApps: 'Ver otras apps de TaiOne ↗',
+    otherAppsAria: 'Ver otras apps de TaiOne (abre en nueva pestaña)'
+  },
+  pt: {
+    appName: 'Folha de Impressão',
+    description: 'Layout A4 e 4×6 em escala 1:1 sem upload. Organize documentos ou recibos com marca d’água e exporte PDF.',
+    privacyPill: 'Local · Sem upload',
+    helpLabel: 'Ajuda',
+    closeLabel: 'Fechar',
+    languageLabel: 'Idioma',
+    autoLang: 'Detecção automática',
+    paperSection: 'Modelo da folha',
+    tplIdBoth: 'RG Frente e Verso',
+    tplIdPassbook: 'Doc + Caderneta',
+    tplReceipts4: '4 Recibos',
+    tplPhoto4x6: 'Fotos 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Escala 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 quadros',
+    meta4x6: 'Foto 4×6 · 8 fotos (35 × 45 mm)',
+    paperFooter: 'Processado localmente',
+    slotFront: 'Frente',
+    slotBack: 'Verso',
+    slotBook: 'Caderneta / Passaporte',
+    slotReceipt: 'Recibo',
+    slotPortrait: 'Toque para escolher 1 foto (8 cópias)',
+    watermarkToggle: 'Marca d’água',
+    bwToggle: 'Cópia P&B',
+    watermarkPlaceholder: 'Ex.: Apenas para cadastro',
+    preset1: 'Apenas para cadastro',
+    preset2: 'Somente conferência',
+    preset3: 'Proibido outro uso',
+    exportPdfPrefix: 'Baixar PDF',
+    exportJpg: 'Salvar JPG',
+    printBtn: 'Imprimir',
+    clearBtn: 'Limpar',
+    toastNeedPhoto: 'Adicione pelo menos uma foto na folha primeiro.',
+    toastPdfDone: 'PDF em escala 1:1 salvo.',
+    toastJpgDone: 'Imagem JPG 300 DPI salva.',
+    toastCleared: 'Fotos removidas da folha.',
+    toastLoadError: 'Não foi possível ler esta imagem.',
+    rotateTitle: 'Girar 90°',
+    fitCoverTitle: 'Preencher (toque para ajustar)',
+    fitContainTitle: 'Ajustar (toque para preencher)',
+    removeTitle: 'Remover foto',
+    helpTitle: 'Como usar',
+    helpP1: '<strong>Adicionar fotos:</strong> Toque em um quadro tracejado para escolher ou tirar foto. O alinhamento segue medidas reais em mm.',
+    helpP2: '<strong>Ajustes e proteção:</strong> Gire <strong>90°</strong>, alterne <strong>preencher/ajustar</strong>, ative <strong>Marca d’água</strong> e <strong>Cópia P&B</strong>.',
+    helpP3: '<strong>Impressão 1:1:</strong> Clique em <strong>Baixar PDF</strong> e imprima em "Tamanho real / 100%".',
+    helpP4: '<strong>Privacidade:</strong> Tudo ocorre <strong>no seu navegador</strong> sem upload. As fotos somem ao recarregar.',
+    helpP5: '<strong>Tela inicial:</strong> No Safari Compartilhar → <strong>Adicionar à Tela de Início</strong>; no Chrome Menu → <strong>Instalar app</strong>.',
+    checkUpdate: 'Verificar e instalar atualizações',
+    browserUpdates: 'Abas do navegador verificam atualizações automaticamente.',
+    updates: 'O app instalado atualiza apenas quando você solicita.',
+    checking: 'Verificando atualizações…',
+    latest: 'Já está na versão mais recente.',
+    updated: 'Atualizado. Reabra para aplicar.',
+    updateFailed: 'Falha ao verificar atualizações.',
+    downloadOffline: 'Baixar HTML offline único',
+    offlineHint: 'Salve uma cópia independente (Ctrl+S / ⌘S) para uso sem internet.',
+    fixedVersion: 'Este arquivo offline mantém a versão salva.',
+    otherApps: 'Ver outros apps de TaiOne ↗',
+    otherAppsAria: 'Ver outros apps de TaiOne (abre em nova aba)'
+  },
+  fr: {
+    appName: 'Feuille d’impression',
+    description: 'Mise en page A4 et 4×6 à l’échelle 1:1 sans envoi serveur. Ajoutez un filigrane et exportez un PDF prêt à imprimer.',
+    privacyPill: 'Local · Sans envoi',
+    helpLabel: 'Aide',
+    closeLabel: 'Fermer',
+    languageLabel: 'Langue',
+    autoLang: 'Détection auto',
+    paperSection: 'Mise en page',
+    tplIdBoth: 'Pièce Recto/Verso',
+    tplIdPassbook: 'Pièce + Livret',
+    tplReceipts4: '4 Reçus',
+    tplPhoto4x6: 'Photos 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Échelle 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · Grille 4',
+    meta4x6: 'Photo 4×6 · 8 photos (35 × 45 mm)',
+    paperFooter: 'Traitement local · Non conservé',
+    slotFront: 'Recto',
+    slotBack: 'Verso',
+    slotBook: 'Livret / Passeport',
+    slotReceipt: 'Reçu',
+    slotPortrait: 'Touchez pour 1 photo (8 copies)',
+    watermarkToggle: 'Filigrane',
+    bwToggle: 'Photocopie N&B',
+    watermarkPlaceholder: 'Ex. : Pour dossier uniquement',
+    preset1: 'Pour dossier uniquement',
+    preset2: 'Vérification d’identité',
+    preset3: 'Autre usage interdit',
+    exportPdfPrefix: 'Télécharger PDF',
+    exportJpg: 'Enregistrer JPG',
+    printBtn: 'Imprimer',
+    clearBtn: 'Effacer',
+    toastNeedPhoto: 'Ajoutez d’abord au moins une photo sur la feuille.',
+    toastPdfDone: 'PDF à l’échelle 1:1 enregistré.',
+    toastJpgDone: 'Image JPG 300 DPI enregistrée.',
+    toastCleared: 'Photos effacées.',
+    toastLoadError: 'Impossible de lire cette image.',
+    rotateTitle: 'Pivoter 90°',
+    fitCoverTitle: 'Remplir (toucher pour adapter)',
+    fitContainTitle: 'Adapter (toucher pour remplir)',
+    removeTitle: 'Supprimer',
+    helpTitle: 'Mode d’emploi',
+    helpP1: '<strong>Ajouter des photos :</strong> Touchez un cadre pour choisir ou prendre une photo à taille réelle en millimètres.',
+    helpP2: '<strong>Ajuster et protéger :</strong> <strong>Pivotez 90°</strong>, basculez le cadrage, activez le <strong>Filigrane</strong> ou la <strong>Photocopie N&B</strong>.',
+    helpP3: '<strong>Impression 1:1 :</strong> Cliquez sur <strong>Télécharger PDF</strong> et imprimez à « Taille réelle / 100 % ».',
+    helpP4: '<strong>Confidentialité :</strong> Tout reste <strong>dans votre navigateur</strong> sans envoi. Les photos disparaissent au rechargement.',
+    helpP5: '<strong>Écran d’accueil :</strong> Safari Partager → <strong>Sur l’écran d’accueil</strong> ; Chrome Menu → <strong>Installer</strong>.',
+    checkUpdate: 'Vérifier et installer la mise à jour',
+    browserUpdates: 'Les onglets vérifient les mises à jour automatiquement.',
+    updates: 'L’app installée ne se met à jour que sur demande.',
+    checking: 'Vérification…',
+    latest: 'Déjà à jour.',
+    updated: 'Mis à jour. Rouvrez pour appliquer.',
+    updateFailed: 'Échec de la vérification.',
+    downloadOffline: 'Télécharger le HTML hors ligne',
+    offlineHint: 'Enregistrez une copie autonome (Ctrl+S / ⌘S) utilisable sans internet.',
+    fixedVersion: 'Ce fichier hors ligne conserve sa version enregistrée.',
+    otherApps: 'Voir les autres apps de TaiOne ↗',
+    otherAppsAria: 'Voir les autres apps de TaiOne (nouvel onglet)'
+  },
+  de: {
+    appName: 'Druckbogen',
+    description: 'Offline-A4- & 4×6-Bogen im Maßstab 1:1 ohne Upload. Ausweise & Belege anordnen, Wasserzeichen hinzufügen, als PDF speichern.',
+    privacyPill: 'Lokal · Kein Upload',
+    helpLabel: 'Hilfe',
+    closeLabel: 'Schließen',
+    languageLabel: 'Sprache',
+    autoLang: 'Automatisch',
+    paperSection: 'Bogenlayout',
+    tplIdBoth: 'Ausweis V/R',
+    tplIdPassbook: 'Ausweis + Heft',
+    tplReceipts4: '4 Belege',
+    tplPhoto4x6: 'Passfoto 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Maßstab 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 Felder',
+    meta4x6: '4×6 Foto · 8 Passfotos (35 × 45 mm)',
+    paperFooter: 'Nur lokal · Keine Speicherung',
+    slotFront: 'Vorderseite',
+    slotBack: 'Rückseite',
+    slotBook: 'Sparbuch / Reisepass',
+    slotReceipt: 'Beleg',
+    slotPortrait: '1 Foto wählen (wird 8× gekachelt)',
+    watermarkToggle: 'Wasserzeichen',
+    bwToggle: 'S/W-Kopie',
+    watermarkPlaceholder: 'z. B. Nur für Antrag',
+    preset1: 'Nur für Antrag',
+    preset2: 'Nur zur Ausweisprüfung',
+    preset3: 'Kein anderer Zweck',
+    exportPdfPrefix: 'Druck-PDF laden',
+    exportJpg: 'JPG speichern',
+    printBtn: 'Drucken',
+    clearBtn: 'Leeren',
+    toastNeedPhoto: 'Bitte zuerst mindestens ein Foto einfügen.',
+    toastPdfDone: 'Druck-PDF im Maßstab 1:1 gespeichert.',
+    toastJpgDone: '300-DPI-JPG gespeichert.',
+    toastCleared: 'Alle Fotos entfernt.',
+    toastLoadError: 'Bild konnte nicht geladen werden.',
+    rotateTitle: '90° drehen',
+    fitCoverTitle: 'Ausfüllen (tippen für Einpassen)',
+    fitContainTitle: 'Einpassen (tippen für Ausfüllen)',
+    removeTitle: 'Entfernen',
+    helpTitle: 'Anleitung',
+    helpP1: '<strong>Fotos einfügen:</strong> Tippe auf einen Rahmen, um ein Foto exakt in Millimetern auszurichten.',
+    helpP2: '<strong>Anpassen & schützen:</strong> <strong>90° drehen</strong>, Zuschnitt wechseln, <strong>Wasserzeichen</strong> und <strong>S/W-Kopie</strong> aktivieren.',
+    helpP3: '<strong>1:1-Druck:</strong> <strong>Druck-PDF laden</strong> und mit „Tatsächliche Größe / 100 %“ drucken.',
+    helpP4: '<strong>Datenschutz:</strong> Alles läuft <strong>lokal im Browser</strong> ohne Upload. Fotos werden beim Neuladen gelöscht.',
+    helpP5: '<strong>Zum Home-Bildschirm:</strong> Safari Teilen → <strong>Zum Home-Bildschirm</strong>; Chrome Menü → <strong>App installieren</strong>.',
+    checkUpdate: 'Nach Updates suchen & installieren',
+    browserUpdates: 'Browser-Tabs prüfen online automatisch auf Updates.',
+    updates: 'Die installierte App aktualisiert nur auf Knopfdruck.',
+    checking: 'Prüfe Updates…',
+    latest: 'Bereits auf dem neuesten Stand.',
+    updated: 'Aktualisiert. Neu öffnen zum Anwenden.',
+    updateFailed: 'Update-Prüfung fehlgeschlagen.',
+    downloadOffline: 'Offline-HTML-Datei herunterladen',
+    offlineHint: 'Mit Ctrl+S / ⌘S eine eigenständige Offline-Kopie speichern.',
+    fixedVersion: 'Diese Offline-Datei bleibt auf der gespeicherten Version.',
+    otherApps: 'Weitere Web-Apps von TaiOne ↗',
+    otherAppsAria: 'Weitere Web-Apps von TaiOne (neuer Tab)'
+  },
+  it: {
+    appName: 'Foglio di Stampa',
+    description: 'Foglio A4 e 4×6 in scala 1:1 senza caricamenti. Disponi documenti o ricevute con filigrana ed esporta in PDF.',
+    privacyPill: 'Locale · Nessun invio',
+    helpLabel: 'Aiuto',
+    closeLabel: 'Chiudi',
+    languageLabel: 'Lingua',
+    autoLang: 'Automatico',
+    paperSection: 'Layout foglio',
+    tplIdBoth: 'Documento F/R',
+    tplIdPassbook: 'Doc + Libretto',
+    tplReceipts4: '4 Ricevute',
+    tplPhoto4x6: 'Fototessera 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Scala 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 riquadri',
+    meta4x6: 'Foto 4×6 · 8 foto (35 × 45 mm)',
+    paperFooter: 'Solo locale · Non salvato',
+    slotFront: 'Fronte',
+    slotBack: 'Retro',
+    slotBook: 'Libretto / Passaporto',
+    slotReceipt: 'Ricevuta',
+    slotPortrait: 'Tocca per 1 foto (8 copie)',
+    watermarkToggle: 'Filigrana',
+    bwToggle: 'Fotocopia B/N',
+    watermarkPlaceholder: 'Es.: Solo per richiesta',
+    preset1: 'Solo per richiesta',
+    preset2: 'Solo verifica identità',
+    preset3: 'Vietato altro uso',
+    exportPdfPrefix: 'Scarica PDF',
+    exportJpg: 'Salva JPG',
+    printBtn: 'Stampa',
+    clearBtn: 'Pulisci',
+    toastNeedPhoto: 'Inserisci prima almeno una foto nel foglio.',
+    toastPdfDone: 'PDF in scala 1:1 salvato.',
+    toastJpgDone: 'Immagine JPG 300 DPI salvata.',
+    toastCleared: 'Foto rimosse dal foglio.',
+    toastLoadError: 'Impossibile leggere questa immagine.',
+    rotateTitle: 'Ruota 90°',
+    fitCoverTitle: 'Riempi (tocca per adattare)',
+    fitContainTitle: 'Adatta (tocca per riempire)',
+    removeTitle: 'Rimuovi',
+    helpTitle: 'Come si usa',
+    helpP1: '<strong>Inserisci foto:</strong> Tocca un riquadro per scattare o scegliere una foto allineata in millimetri reali.',
+    helpP2: '<strong>Regola e proteggi:</strong> <strong>Ruota 90°</strong>, cambia adattamento, attiva <strong>Filigrana</strong> e <strong>Fotocopia B/N</strong>.',
+    helpP3: '<strong>Stampa 1:1:</strong> Premi <strong>Scarica PDF</strong> e stampa al "100% / Dimensioni reali".',
+    helpP4: '<strong>Privacy:</strong> Tutto avviene <strong>nel tuo browser</strong> senza invii. Le foto spariscono al ricaricamento.',
+    helpP5: '<strong>Schermata Home:</strong> Safari Condividi → <strong>Aggiungi alla schermata Home</strong>; Chrome Menu → <strong>Installa app</strong>.',
+    checkUpdate: 'Verifica e installa aggiornamenti',
+    browserUpdates: 'Le schede del browser verificano gli aggiornamenti automaticamente.',
+    updates: 'L’app installata si aggiorna solo su richiesta.',
+    checking: 'Controllo aggiornamenti…',
+    latest: 'Già alla versione più recente.',
+    updated: 'Aggiornato. Riapri per applicare.',
+    updateFailed: 'Controllo aggiornamenti non riuscito.',
+    downloadOffline: 'Scarica HTML offline',
+    offlineHint: 'Salva una copia autonoma (Ctrl+S / ⌘S) utilizzabile senza rete.',
+    fixedVersion: 'Questo file offline mantiene la versione salvata.',
+    otherApps: 'Vedi altre app di TaiOne ↗',
+    otherAppsAria: 'Vedi altre app di TaiOne (nuova scheda)'
+  },
+  ru: {
+    appName: 'Лист для печати',
+    description: 'Офлайн-макет A4 и 4×6 в масштабе 1:1 без загрузки на сервер. Документы и чеки с водяным знаком в PDF.',
+    privacyPill: 'Локально · Без отправки',
+    helpLabel: 'Справка',
+    closeLabel: 'Закрыть',
+    languageLabel: 'Язык',
+    autoLang: 'Автовыбор',
+    paperSection: 'Макет листа',
+    tplIdBoth: 'Документ 2 стор.',
+    tplIdPassbook: 'ID + Книжка',
+    tplReceipts4: '4 чека',
+    tplPhoto4x6: 'Фото 4×6',
+    metaA4Exact: 'A4 · 210 × 297 мм · Масштаб 1:1',
+    metaA4Grid: 'A4 · 210 × 297 мм · 4 ячейки',
+    meta4x6: 'Фото 4×6 · 8 шт. (35 × 45 мм)',
+    paperFooter: 'Только на устройстве',
+    slotFront: 'Лицевая сторона',
+    slotBack: 'Обратная сторона',
+    slotBook: 'Паспорт / Книжка',
+    slotReceipt: 'Чек',
+    slotPortrait: 'Выберите 1 фото (размножит ×8)',
+    watermarkToggle: 'Водяной знак',
+    bwToggle: 'Ч/Б копия',
+    watermarkPlaceholder: 'Напр.: Только для заявки',
+    preset1: 'Только для заявки',
+    preset2: 'Только для проверки',
+    preset3: 'Не для иных целей',
+    exportPdfPrefix: 'Скачать PDF',
+    exportJpg: 'Сохранить JPG',
+    printBtn: 'Печать',
+    clearBtn: 'Очистить',
+    toastNeedPhoto: 'Сначала добавьте хотя бы одно фото на лист.',
+    toastPdfDone: 'PDF в масштабе 1:1 сохранён.',
+    toastJpgDone: 'JPG 300 DPI сохранён.',
+    toastCleared: 'Фото очищены.',
+    toastLoadError: 'Не удалось прочитать изображение.',
+    rotateTitle: 'Повернуть на 90°',
+    fitCoverTitle: 'Заполнить (нажмите для вписывания)',
+    fitContainTitle: 'Вписать (нажмите для заполнения)',
+    removeTitle: 'Удалить',
+    helpTitle: 'Как пользоваться',
+    helpP1: '<strong>Добавьте фото:</strong> Нажмите на рамку, чтобы выбрать фото. Размеры выравниваются точно в миллиметрах.',
+    helpP2: '<strong>Настройка и защита:</strong> <strong>Поворот 90°</strong>, режим обрезки, <strong>Водяной знак</strong> и <strong>Ч/Б копия</strong>.',
+    helpP3: '<strong>Печать 1:1:</strong> Нажмите <strong>Скачать PDF</strong> и печатайте в масштабе «100% / Реальный размер».',
+    helpP4: '<strong>Приватность:</strong> Всё работает <strong>локально в браузере</strong> без отправки. Фото удаляются при обновлении страницы.',
+    helpP5: '<strong>На экран «Домой»:</strong> Safari Поделиться → <strong>На экран «Домой»</strong>; Chrome Меню → <strong>Установить</strong>.',
+    checkUpdate: 'Проверить и установить обновление',
+    browserUpdates: 'Вкладки браузера проверяют обновления автоматически.',
+    updates: 'Установленное приложение обновляется только вручную.',
+    checking: 'Проверка обновлений…',
+    latest: 'Уже установлена последняя версия.',
+    updated: 'Обновлено. Откройте заново для применения.',
+    updateFailed: 'Не удалось проверить обновления.',
+    downloadOffline: 'Скачать офлайн-файл HTML',
+    offlineHint: 'Сохраните автономный файл (Ctrl+S / ⌘S) для работы без сети.',
+    fixedVersion: 'Этот офлайн-файл сохраняет фиксированную версию.',
+    otherApps: 'Другие веб-приложения TaiOne ↗',
+    otherAppsAria: 'Другие веб-приложения TaiOne (в новой вкладке)'
+  },
+  tr: {
+    appName: 'Baskı Sayfası',
+    description: 'Yükleme olmadan çevrimdışı 1:1 A4 ve 4×6 sayfa düzeni. Kimlik ve fişlere filigran ekleyip baskıya hazır PDF alın.',
+    privacyPill: 'Yerel · Yükleme yok',
+    helpLabel: 'Yardım',
+    closeLabel: 'Kapat',
+    languageLabel: 'Dil',
+    autoLang: 'Otomatik',
+    paperSection: 'Sayfa düzeni',
+    tplIdBoth: 'Kimlik Ön/Arka',
+    tplIdPassbook: 'Kimlik + Cüzdan',
+    tplReceipts4: '4 Fiş',
+    tplPhoto4x6: '4×6 Vesikalık',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 gerçek boyut',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 bölmeli',
+    meta4x6: '4×6 Foto · 8 adet (35 × 45 mm)',
+    paperFooter: 'Yalnızca cihazda işlenir',
+    slotFront: 'Ön Yüz',
+    slotBack: 'Arka Yüz',
+    slotBook: 'Cüzdan / Pasaport',
+    slotReceipt: 'Fiş',
+    slotPortrait: '1 fotoğraf seçin (8 kopya dizilir)',
+    watermarkToggle: 'Filigran',
+    bwToggle: 'S/B Fotokopi',
+    watermarkPlaceholder: 'Örn.: Yalnızca başvuru için',
+    preset1: 'Yalnızca başvuru için',
+    preset2: 'Kimlik doğrulama için',
+    preset3: 'Başka amaçla kullanılmaz',
+    exportPdfPrefix: 'Baskı PDF İndir',
+    exportJpg: 'JPG Kaydet',
+    printBtn: 'Yazdır',
+    clearBtn: 'Temizle',
+    toastNeedPhoto: 'Önce en az bir fotoğraf ekleyin.',
+    toastPdfDone: '1:1 boyutlu PDF kaydedildi.',
+    toastJpgDone: '300 DPI JPG kaydedildi.',
+    toastCleared: 'Fotoğraflar temizlendi.',
+    toastLoadError: 'Görüntü okunamadı.',
+    rotateTitle: '90° döndür',
+    fitCoverTitle: 'Doldur (sığdırmak için dokun)',
+    fitContainTitle: 'Sığdır (doldurmak için dokun)',
+    removeTitle: 'Kaldır',
+    helpTitle: 'Nasıl kullanılır',
+    helpP1: '<strong>Fotoğraf ekle:</strong> Kesikli çerçeveye dokunup fotoğraf seçin; gerçek milimetre ölçüsüne hizalanır.',
+    helpP2: '<strong>Ayarla ve koru:</strong> <strong>90° döndür</strong>, kırpma seç, <strong>Filigran</strong> ve <strong>S/B Fotokopi</strong> aç.',
+    helpP3: '<strong>1:1 Yazdırma:</strong> <strong>Baskı PDF İndir</strong> ile indirip "Gerçek boyut / %100" yazdırın.',
+    helpP4: '<strong>Gizlilik:</strong> Tüm işlemler <strong>tarayıcınızda yerel</strong> yapılır, fotoğraf yüklenmez.',
+    helpP5: '<strong>Ana Ekrana Ekle:</strong> Safari Paylaş → <strong>Ana Ekrana Ekle</strong>; Chrome Menü → <strong>Uygulamayı yükle</strong>.',
+    checkUpdate: 'Güncellemeleri denetle ve yükle',
+    browserUpdates: 'Tarayıcı sekmeleri çevrimiçiyken otomatik güncellenir.',
+    updates: 'Yüklü uygulama yalnızca siz denetlediğinizde güncellenir.',
+    checking: 'Denetleniyor…',
+    latest: 'Zaten en güncel sürümde.',
+    updated: 'Güncellendi. Uygulamak için yeniden açın.',
+    updateFailed: 'Güncelleme denetimi başarısız.',
+    downloadOffline: 'Tek dosya çevrimdışı HTML indir',
+    offlineHint: 'İnternetsiz kullanım için Ctrl+S / ⌘S ile kaydedin.',
+    fixedVersion: 'Bu çevrimdışı kopya kayıtlı sürümde kalır.',
+    otherApps: 'TaiOne’ın diğer uygulamaları ↗',
+    otherAppsAria: 'TaiOne’ın diğer uygulamaları (yeni sekmede açılır)'
+  },
+  ar: {
+    appName: 'ورقة الطباعة',
+    description: 'تخطيط A4 و4×6 بحجم حقيقي 1:1 دون رفع للملفات. رتب الهويات والفواتير مع علامة مائية وصدر PDF للطباعة.',
+    privacyPill: 'محلي · دون رفع',
+    helpLabel: 'مساعدة',
+    closeLabel: 'إغلاق',
+    languageLabel: 'اللغة',
+    autoLang: 'تلقائي',
+    paperSection: 'تخطيط الورقة',
+    tplIdBoth: 'هوية وجهين',
+    tplIdPassbook: 'هوية + دفتر',
+    tplReceipts4: '4 إيصالات',
+    tplPhoto4x6: 'صور 4×6',
+    metaA4Exact: 'A4 · 210 × 297 مم · مقياس 1:1',
+    metaA4Grid: 'A4 · 210 × 297 مم · 4 خانات',
+    meta4x6: 'صورة 4×6 · 8 صور (35 × 45 مم)',
+    paperFooter: 'معالجة محلية · لا يتم الحفظ',
+    slotFront: 'الوجه الأمامي',
+    slotBack: 'الوجه الخلفي',
+    slotBook: 'دفتر / جواز سفر',
+    slotReceipt: 'إيصال',
+    slotPortrait: 'اضغط لاختيار صورة (تُكرر 8 مرات)',
+    watermarkToggle: 'علامة مائية',
+    bwToggle: 'نسخ أبيض وأسود',
+    watermarkPlaceholder: 'مثال: للاستخدام في الطلب فقط',
+    preset1: 'للاستخدام في الطلب فقط',
+    preset2: 'للتحقق من الهوية فقط',
+    preset3: 'يمنع استخدامها لغرض آخر',
+    exportPdfPrefix: 'تنزيل PDF للطباعة',
+    exportJpg: 'حفظ JPG',
+    printBtn: 'طباعة',
+    clearBtn: 'مسح',
+    toastNeedPhoto: 'يرجى إضافة صورة واحدة على الأقل أولاً.',
+    toastPdfDone: 'تم حفظ ملف PDF بحجم حقيقي 1:1.',
+    toastJpgDone: 'تم حفظ صورة JPG بدقة 300 DPI.',
+    toastCleared: 'تم مسح الصور.',
+    toastLoadError: 'تعذر قراءة هذه الصورة.',
+    rotateTitle: 'تدوير 90°',
+    fitCoverTitle: 'ملء الإطار (اضغط للاحتواء)',
+    fitContainTitle: 'احتواء كامل (اضغط للملء)',
+    removeTitle: 'حذف',
+    helpTitle: 'طريقة الاستخدام',
+    helpP1: '<strong>إضافة الصور:</strong> اضغط على الإطار المتقطع لالتقاط صورة أو اختيارها بمقاس حقيقي بالمليمتر.',
+    helpP2: '<strong>التعديل والحماية:</strong> يمكنك <strong>التدوير 90°</strong>، تفعيل <strong>العلامة المائية</strong> و<strong>النسخ بالأبيض والأسود</strong>.',
+    helpP3: '<strong>طباعة 1:1:</strong> اضغط <strong>تنزيل PDF للطباعة</strong> واطبع بخيار "الحجم الفعلي / 100%".',
+    helpP4: '<strong>الخصوصية:</strong> تتم المعالجة <strong>محلياً في متصفحك</strong> دون رفع أي ملفات وتُمسح الصور عند إغلاق الصفحة.',
+    helpP5: '<strong>الإضافة للشاشة الرئيسية:</strong> في Safari مشاركة ← <strong>إضافة إلى الشاشة الرئيسية</strong>؛ وفي Chrome القائمة ← <strong>تثبيت التطبيق</strong>.',
+    checkUpdate: 'التحقق من التحديثات وتثبيتها',
+    browserUpdates: 'تتحقق علامات تبويب المتصفح من التحديثات تلقائياً.',
+    updates: 'يتم تحديث التطبيق المثبت يدوياً عند الضغط هنا فقط.',
+    checking: 'جارٍ التحقق…',
+    latest: 'أنت تستخدم أحدث إصدار بالفعل.',
+    updated: 'تم التحديث. أعد الفتح للتطبيق.',
+    updateFailed: 'تعذر التحقق من التحديثات.',
+    downloadOffline: 'تنزيل نسخة HTML للعمل دون إنترنت',
+    offlineHint: 'احفظ نسخة مستقلة (Ctrl+S / ⌘S) تعمل بدون اتصال.',
+    fixedVersion: 'تحتفظ هذه النسخة المستقلة بإصدارها المحفوظ.',
+    otherApps: 'تطبيقات TaiOne الأخرى ↗',
+    otherAppsAria: 'تطبيقات TaiOne الأخرى (تفتح في تبويب جديد)'
+  },
+  hi: {
+    appName: 'प्रिंट शीट',
+    description: 'बिना अपलोड के ऑफ़लाइन 1:1 A4 और 4×6 लेआउट। आईडी व रसीदों पर वॉटरमार्क लगाकर प्रिंट-रेडी PDF बनाएं।',
+    privacyPill: 'केवल लोकल · अपलोड नहीं',
+    helpLabel: 'मदद',
+    closeLabel: 'बंद करें',
+    languageLabel: 'भाषा',
+    autoLang: 'ऑटो चुनें',
+    paperSection: 'शीट लेआउट',
+    tplIdBoth: 'ID आगे-पीछे',
+    tplIdPassbook: 'ID + पासबुक',
+    tplReceipts4: '4 रसीदें',
+    tplPhoto4x6: '4×6 फोटो',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 असली आकार',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 खाने',
+    meta4x6: '4×6 फोटो · 8 कॉपी (35 × 45 mm)',
+    paperFooter: 'लोकल प्रोसेसिंग · सेव नहीं होता',
+    slotFront: 'आगे का भाग',
+    slotBack: 'पीछे का भाग',
+    slotBook: 'पासबुक / पासपोर्ट',
+    slotReceipt: 'रसीद',
+    slotPortrait: '1 फोटो चुनें (अपने आप 8 बनेंगी)',
+    watermarkToggle: 'वॉटरमार्क',
+    bwToggle: 'ब्लैक & व्हाइट',
+    watermarkPlaceholder: 'उदा. केवल आवेदन के लिए',
+    preset1: 'केवल आवेदन के लिए',
+    preset2: 'केवल पहचान सत्यापन हेतु',
+    preset3: 'अन्य उपयोग वर्जित',
+    exportPdfPrefix: 'प्रिंट PDF डाउनलोड',
+    exportJpg: 'JPG सेव करें',
+    printBtn: 'प्रिंट',
+    clearBtn: 'साफ़ करें',
+    toastNeedPhoto: 'कृपया पहले कम से कम एक फोटो जोड़ें।',
+    toastPdfDone: '1:1 असली आकार का PDF सेव हुआ।',
+    toastJpgDone: '300 DPI JPG इमेज सेव हुई।',
+    toastCleared: 'सभी फोटो हटा दिए गए।',
+    toastLoadError: 'यह इमेज पढ़ी नहीं जा सकी।',
+    rotateTitle: '90° घुमाएं',
+    fitCoverTitle: 'फ्रेम भरें (पूरा देखने के लिए टैप करें)',
+    fitContainTitle: 'पूरा दिखाएं (भरने के लिए टैप करें)',
+    removeTitle: 'हटाएं',
+    helpTitle: 'उपयोग कैसे करें',
+    helpP1: '<strong>फोटो जोड़ें:</strong> किसी भी बॉक्स पर टैप कर फोटो चुनें; यह असली मिलीमीटर आकार में सेट हो जाती है।',
+    helpP2: '<strong>बदलाव व सुरक्षा:</strong> <strong>90° घुमाएं</strong>, <strong>वॉटरमार्क</strong> और <strong>ब्लैक & व्हाइट</strong> चालू करें।',
+    helpP3: '<strong>1:1 प्रिंट:</strong> <strong>प्रिंट PDF डाउनलोड</strong> करें और "Actual size / 100%" पर प्रिंट करें।',
+    helpP4: '<strong>गोपनीयता:</strong> सब कुछ <strong>आपके ब्राउज़र में</strong> होता है, कोई अपलोड नहीं। पेज बंद करते ही फोटो हट जाते हैं।',
+    helpP5: '<strong>होम स्क्रीन पर जोड़ें:</strong> Safari शेयर → <strong>Add to Home Screen</strong>; Chrome मेनू → <strong>Install app</strong>।',
+    checkUpdate: 'अपडेट जांचें और इंस्टॉल करें',
+    browserUpdates: 'ब्राउज़र टैब ऑनलाइन होने पर अपने आप अपडेट जांचता है।',
+    updates: 'इंस्टॉल ऐप केवल बटन दबाने पर अपडेट होता है।',
+    checking: 'जांच हो रही है…',
+    latest: 'पहले से नवीनतम संस्करण है।',
+    updated: 'अपडेट हो गया। लागू करने के लिए फिर खोलें।',
+    updateFailed: 'अपडेट जांच विफल रही।',
+    downloadOffline: 'ऑफ़लाइन सिंगल HTML डाउनलोड करें',
+    offlineHint: 'बिना इंटरनेट उपयोग के लिए Ctrl+S / ⌘S से सेव करें।',
+    fixedVersion: 'यह ऑफ़लाइन फ़ाइल सहेजे गए संस्करण पर स्थिर रहती है।',
+    otherApps: 'TaiOne के अन्य वेब ऐप देखें ↗',
+    otherAppsAria: 'TaiOne के अन्य वेब ऐप देखें (नए टैब में खुलेगा)'
+  },
+  bn: {
+    appName: 'প্রিন্ট শিট',
+    description: 'আপলোড ছাড়াই অফলাইনে 1:1 A4 ও 4×6 লেআউট। আইডি ও রসিদে ওয়াটারমার্ক দিয়ে প্রিন্ট-রেডি PDF তৈরি করুন।',
+    privacyPill: 'লোকাল · আপলোড নেই',
+    helpLabel: 'সহায়তা',
+    closeLabel: 'বন্ধ করুন',
+    languageLabel: 'ভাষা',
+    autoLang: 'স্বয়ংক্রিয়',
+    paperSection: 'শিট লেআউট',
+    tplIdBoth: 'আইডি উভয় পাশ',
+    tplIdPassbook: 'আইডি + পাসবুক',
+    tplReceipts4: '৪টি রসিদ',
+    tplPhoto4x6: '৪×৬ ছবি',
+    metaA4Exact: 'A4 · 210 × 297 mm · 1:1 আসল মাপ',
+    metaA4Grid: 'A4 · 210 × 297 mm · ৪ ঘর',
+    meta4x6: '4×6 ছবি · ৮ কপি (35 × 45 mm)',
+    paperFooter: 'ডিভাইসেই প্রক্রিয়াকরণ',
+    slotFront: 'সামনের পাশ',
+    slotBack: 'পেছনের পাশ',
+    slotBook: 'পাসবুক / পাসপোর্ট',
+    slotReceipt: 'রসিদ',
+    slotPortrait: '১টি ছবি দিন (৮ কপি সাজবে)',
+    watermarkToggle: 'ওয়াটারমার্ক',
+    bwToggle: 'সাদাকালো কপি',
+    watermarkPlaceholder: 'যেমন: শুধুমাত্র আবেদনের জন্য',
+    preset1: 'শুধুমাত্র আবেদনের জন্য',
+    preset2: 'পরিচয় যাচাইয়ের জন্য',
+    preset3: 'অন্য কাজে ব্যবহার নিষেধ',
+    exportPdfPrefix: 'প্রিন্ট PDF ডাউনলোড',
+    exportJpg: 'JPG সেভ করুন',
+    printBtn: 'প্রিন্ট',
+    clearBtn: 'মুছুন',
+    toastNeedPhoto: 'প্রথমে অন্তত একটি ছবি যোগ করুন।',
+    toastPdfDone: '1:1 আসল মাপের PDF সেভ হয়েছে।',
+    toastJpgDone: '300 DPI JPG সেভ হয়েছে।',
+    toastCleared: 'সব ছবি মুছে ফেলা হয়েছে।',
+    toastLoadError: 'ছবিটি পড়া যায়নি।',
+    rotateTitle: '90° ঘোরান',
+    fitCoverTitle: 'পূর্ণ করুন (সম্পূর্ণ দেখতে ট্যাপ করুন)',
+    fitContainTitle: 'সম্পূর্ণ দেখুন (পূর্ণ করতে ট্যাপ করুন)',
+    removeTitle: 'সরান',
+    helpTitle: 'ব্যবহারবিধি',
+    helpP1: '<strong>ছবি যোগ করুন:</strong> যেকোনো ঘরে ট্যাপ করে ছবি নিন; আসল মিলিমিটার মাপে বসে যাবে।',
+    helpP2: '<strong>সমন্বয় ও সুরক্ষা:</strong> <strong>90° ঘোরান</strong>, <strong>ওয়াটারমার্ক</strong> ও <strong>সাদাকালো কপি</strong> চালু করুন।',
+    helpP3: '<strong>1:1 প্রিন্ট:</strong> <strong>প্রিন্ট PDF ডাউনলোড</strong> করে "Actual size / 100%" মাপে প্রিন্ট করুন।',
+    helpP4: '<strong>গোপনীয়তা:</strong> সব কাজ <strong>আপনার ব্রাউজারেই</strong> হয়, কোনো আপলোড নেই।',
+    helpP5: '<strong>হোম স্ক্রিনে যোগ:</strong> Safari শেয়ার → <strong>Add to Home Screen</strong>; Chrome মেনু → <strong>Install app</strong>।',
+    checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন',
+    browserUpdates: 'অনলাইনে থাকলে ব্রাউজার ট্যাব স্বয়ংক্রিয়ভাবে আপডেট যাচাই করে।',
+    updates: 'ইনস্টল করা অ্যাপ কেবল বোতাম চাপলে আপডেট হয়।',
+    checking: 'যাচাই হচ্ছে…',
+    latest: 'সর্বশেষ সংস্করণেই আছেন।',
+    updated: 'আপডেট সম্পন্ন। আবার খুলুন।',
+    updateFailed: 'আপডেট যাচাই ব্যর্থ হয়েছে।',
+    downloadOffline: 'অফলাইন একক HTML ডাউনলোড',
+    offlineHint: 'ইন্টারনেট ছাড়া ব্যবহারের জন্য Ctrl+S / ⌘S দিয়ে সংরক্ষণ করুন।',
+    fixedVersion: 'এই অফলাইন ফাইলটি সংরক্ষিত সংস্করণেই থাকে।',
+    otherApps: 'TaiOne-এর অন্যান্য ওয়েব অ্যাপ ↗',
+    otherAppsAria: 'TaiOne-এর অন্যান্য ওয়েব অ্যাপ (নতুন ট্যাবে খুলবে)'
+  },
+  id: {
+    appName: 'Lembar Cetak',
+    description: 'Tata letak A4 & 4×6 skala 1:1 tanpa unggah. Susun KTP dan struk dengan watermark lalu ekspor PDF siap cetak.',
+    privacyPill: 'Lokal · Tanpa unggah',
+    helpLabel: 'Bantuan',
+    closeLabel: 'Tutup',
+    languageLabel: 'Bahasa',
+    autoLang: 'Deteksi otomatis',
+    paperSection: 'Tata letak kertas',
+    tplIdBoth: 'KTP Depan/Belakang',
+    tplIdPassbook: 'KTP + Buku Tabungan',
+    tplReceipts4: '4 Struk',
+    tplPhoto4x6: 'Pasfoto 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Skala 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 kotak',
+    meta4x6: 'Foto 4×6 · 8 pasfoto (35 × 45 mm)',
+    paperFooter: 'Proses lokal · Tidak disimpan',
+    slotFront: 'Sisi Depan',
+    slotBack: 'Sisi Belakang',
+    slotBook: 'Buku Tabungan / Paspor',
+    slotReceipt: 'Struk',
+    slotPortrait: 'Ketuk untuk 1 foto (otomatis 8 salinan)',
+    watermarkToggle: 'Watermark',
+    bwToggle: 'Fotokopi Hitam Putih',
+    watermarkPlaceholder: 'Cth: Hanya untuk pengajuan',
+    preset1: 'Hanya untuk pengajuan',
+    preset2: 'Hanya verifikasi ID',
+    preset3: 'Dilarang untuk tujuan lain',
+    exportPdfPrefix: 'Unduh PDF Cetak',
+    exportJpg: 'Simpan JPG',
+    printBtn: 'Cetak',
+    clearBtn: 'Hapus',
+    toastNeedPhoto: 'Tambahkan setidaknya satu foto terlebih dahulu.',
+    toastPdfDone: 'PDF skala 1:1 berhasil disimpan.',
+    toastJpgDone: 'Gambar JPG 300 DPI disimpan.',
+    toastCleared: 'Semua foto dihapus.',
+    toastLoadError: 'Gagal membaca gambar ini.',
+    rotateTitle: 'Putar 90°',
+    fitCoverTitle: 'Penuhi kotak (ketuk untuk utuh)',
+    fitContainTitle: 'Tampil utuh (ketuk untuk penuhi)',
+    removeTitle: 'Hapus',
+    helpTitle: 'Cara menggunakan',
+    helpP1: '<strong>Tambah foto:</strong> Ketuk kotak putus-putus untuk memilih foto; otomatis sejajar dalam ukuran milimeter asli.',
+    helpP2: '<strong>Atur & lindungi:</strong> <strong>Putar 90°</strong>, aktifkan <strong>Watermark</strong> dan <strong>Fotokopi Hitam Putih</strong>.',
+    helpP3: '<strong>Cetak 1:1:</strong> Klik <strong>Unduh PDF Cetak</strong> dan cetak pada "Ukuran asli / 100%".',
+    helpP4: '<strong>Privasi:</strong> Semua berjalan <strong>lokal di browser</strong> tanpa unggah. Foto hilang saat halaman dimuat ulang.',
+    helpP5: '<strong>Layar Utama:</strong> Safari Bagikan → <strong>Tambah ke Layar Utama</strong>; Chrome Menu → <strong>Instal aplikasi</strong>.',
+    checkUpdate: 'Periksa & pasang pembaruan',
+    browserUpdates: 'Tab browser memeriksa pembaruan otomatis saat online.',
+    updates: 'Aplikasi terpasang hanya diperbarui saat Anda menekan tombol ini.',
+    checking: 'Memeriksa pembaruan…',
+    latest: 'Sudah versi terbaru.',
+    updated: 'Diperbarui. Buka ulang untuk menerapkan.',
+    updateFailed: 'Gagal memeriksa pembaruan.',
+    downloadOffline: 'Unduh HTML offline tunggal',
+    offlineHint: 'Simpan salinan mandiri (Ctrl+S / ⌘S) untuk dipakai tanpa internet.',
+    fixedVersion: 'File offline ini tetap pada versi yang disimpan.',
+    otherApps: 'Lihat aplikasi web TaiOne lainnya ↗',
+    otherAppsAria: 'Lihat aplikasi web TaiOne lainnya (buka tab baru)'
+  },
+  vi: {
+    appName: 'Trang In',
+    description: 'Bố cục A4 & 4×6 tỷ lệ 1:1 không tải lên máy chủ. Ghép giấy tờ, hóa đơn kèm dấu mờ và xuất PDF sẵn sàng in.',
+    privacyPill: 'Xử lý tại máy · Không tải lên',
+    helpLabel: 'Hướng dẫn',
+    closeLabel: 'Đóng',
+    languageLabel: 'Ngôn ngữ',
+    autoLang: 'Tự động',
+    paperSection: 'Bố cục giấy',
+    tplIdBoth: 'CCCD 2 mặt',
+    tplIdPassbook: 'CCCD + Sổ',
+    tplReceipts4: '4 Hóa đơn',
+    tplPhoto4x6: 'Ảnh thẻ 4×6',
+    metaA4Exact: 'A4 · 210 × 297 mm · Tỷ lệ 1:1',
+    metaA4Grid: 'A4 · 210 × 297 mm · 4 ô',
+    meta4x6: 'Ảnh 4×6 · 8 ảnh (35 × 45 mm)',
+    paperFooter: 'Xử lý tại máy · Không lưu trữ',
+    slotFront: 'Mặt trước',
+    slotBack: 'Mặt sau',
+    slotBook: 'Sổ tiết kiệm / Hộ chiếu',
+    slotReceipt: 'Hóa đơn',
+    slotPortrait: 'Chạm chọn 1 ảnh (tự xếp 8 ảnh)',
+    watermarkToggle: 'Dấu mờ bảo vệ',
+    bwToggle: 'Photocopy đen trắng',
+    watermarkPlaceholder: 'VD: Chỉ dùng để nộp hồ sơ',
+    preset1: 'Chỉ dùng để nộp hồ sơ',
+    preset2: 'Chỉ dùng đối chiếu danh tính',
+    preset3: 'Cấm dùng mục đích khác',
+    exportPdfPrefix: 'Tải PDF để in',
+    exportJpg: 'Lưu JPG',
+    printBtn: 'In ngay',
+    clearBtn: 'Xóa ảnh',
+    toastNeedPhoto: 'Hãy chọn ít nhất một ảnh trước.',
+    toastPdfDone: 'Đã lưu PDF tỷ lệ 1:1.',
+    toastJpgDone: 'Đã lưu ảnh JPG 300 DPI.',
+    toastCleared: 'Đã xóa toàn bộ ảnh.',
+    toastLoadError: 'Không thể đọc ảnh này.',
+    rotateTitle: 'Xoay 90°',
+    fitCoverTitle: 'Lấp đầy khung (chạm để hiển thị đủ)',
+    fitContainTitle: 'Hiển thị đủ (chạm để lấp đầy)',
+    removeTitle: 'Xóa ảnh',
+    helpTitle: 'Hướng dẫn sử dụng',
+    helpP1: '<strong>Thêm ảnh:</strong> Chạm vào khung nét đứt để chụp hoặc chọn ảnh; tự động căn đúng kích thước milimet.',
+    helpP2: '<strong>Chỉnh & bảo vệ:</strong> <strong>Xoay 90°</strong>, bật <strong>Dấu mờ bảo vệ</strong> và <strong>Photocopy đen trắng</strong>.',
+    helpP3: '<strong>In đúng tỷ lệ 1:1:</strong> Bấm <strong>Tải PDF để in</strong> và in ở mức "Kích thước thực / 100%".',
+    helpP4: '<strong>Riêng tư:</strong> Mọi thao tác chạy <strong>ngay trên trình duyệt</strong>, không tải ảnh lên mạng.',
+    helpP5: '<strong>Thêm vào màn hình chính:</strong> Safari Chia sẻ → <strong>Thêm vào MH chính</strong>; Chrome Menu → <strong>Cài đặt ứng dụng</strong>.',
+    checkUpdate: 'Kiểm tra & cài bản cập nhật',
+    browserUpdates: 'Tab trình duyệt tự kiểm tra cập nhật khi có mạng.',
+    updates: 'Ứng dụng đã cài chỉ cập nhật khi bạn bấm nút này.',
+    checking: 'Đang kiểm tra…',
+    latest: 'Đã là phiên bản mới nhất.',
+    updated: 'Đã cập nhật. Mở lại để áp dụng.',
+    updateFailed: 'Kiểm tra cập nhật thất bại.',
+    downloadOffline: 'Tải bản HTML ngoại tuyến',
+    offlineHint: 'Lưu bản độc lập (Ctrl+S / ⌘S) để dùng không cần mạng.',
+    fixedVersion: 'Tệp ngoại tuyến này giữ nguyên phiên bản đã lưu.',
+    otherApps: 'Xem các ứng dụng khác của TaiOne ↗',
+    otherAppsAria: 'Xem các ứng dụng khác của TaiOne (mở tab mới)'
+  },
+  th: {
+    appName: 'กระดาษจัดพิมพ์',
+    description: 'จัดวางบัตรและใบเสร็จลง A4 และ 4×6 ขนาดจริง 1:1 แบบออฟไลน์ไม่อัปโหลด ใส่ลายน้ำและส่งออก PDF พร้อมพิมพ์',
+    privacyPill: 'ประมวลผลในเครื่อง · ไม่อัปโหลด',
+    helpLabel: 'วิธีใช้',
+    closeLabel: 'ปิด',
+    languageLabel: 'ภาษา',
+    autoLang: 'อัตโนมัติ',
+    paperSection: 'รูปแบบกระดาษ',
+    tplIdBoth: 'บัตร หน้า-หลัง',
+    tplIdPassbook: 'บัตร + สมุดบัญชี',
+    tplReceipts4: 'ใบเสร็จ 4 ช่อง',
+    tplPhoto4x6: 'รูปติดบัตร 4×6',
+    metaA4Exact: 'A4 · 210 × 297 มม. · ขนาดจริง 1:1',
+    metaA4Grid: 'A4 · 210 × 297 มม. · 4 ช่อง',
+    meta4x6: 'กระดาษ 4×6 · 8 รูป (35 × 45 มม.)',
+    paperFooter: 'ทำงานในเครื่อง · ไม่เก็บภาพ',
+    slotFront: 'ด้านหน้าบัตร',
+    slotBack: 'ด้านหลังบัตร',
+    slotBook: 'สมุดบัญชี / พาสปอร์ต',
+    slotReceipt: 'ใบเสร็จ',
+    slotPortrait: 'แตะเลือก 1 รูป (จัดเรียง 8 รูปอัตโนมัติ)',
+    watermarkToggle: 'ลายน้ำกันปลอม',
+    bwToggle: 'ถ่ายเอกสารขาวดำ',
+    watermarkPlaceholder: 'เช่น ใช้สำหรับสมัครเท่านั้น',
+    preset1: 'ใช้สำหรับสมัครเท่านั้น',
+    preset2: 'ใช้เพื่อยืนยันตัวตนเท่านั้น',
+    preset3: 'ห้ามนำไปใช้เพื่อการอื่น',
+    exportPdfPrefix: 'ดาวน์โหลด PDF พร้อมพิมพ์',
+    exportJpg: 'บันทึก JPG',
+    printBtn: 'พิมพ์',
+    clearBtn: 'ล้างภาพ',
+    toastNeedPhoto: 'กรุณาแตะกรอบเพื่อใส่รูปอย่างน้อย 1 รูปก่อน',
+    toastPdfDone: 'บันทึกไฟล์ PDF ขนาดจริง 1:1 แล้ว',
+    toastJpgDone: 'บันทึกรูป JPG 300 DPI แล้ว',
+    toastCleared: 'ล้างรูปทั้งหมดแล้ว',
+    toastLoadError: 'ไม่สามารถอ่านรูปภาพนี้ได้',
+    rotateTitle: 'หมุน 90°',
+    fitCoverTitle: 'เต็มกรอบ (แตะเพื่อแสดงครบ)',
+    fitContainTitle: 'แสดงครบ (แตะเพื่อเต็มกรอบ)',
+    removeTitle: 'ลบภาพ',
+    helpTitle: 'วิธีใช้งาน',
+    helpP1: '<strong>ใส่รูปภาพ:</strong> แตะกรอบเส้นประเพื่อถ่ายหรือเลือกรูป ระบบจะจัดขนาดจริงเป็นมิลลิเมตรให้อัตโนมัติ',
+    helpP2: '<strong>ปรับแต่งและป้องกัน:</strong> <strong>หมุน 90°</strong> สลับการครอป เปิด <strong>ลายน้ำกันปลอม</strong> และ <strong>ถ่ายเอกสารขาวดำ</strong>',
+    helpP3: '<strong>พิมพ์ขนาดจริง 1:1:</strong> กด <strong>ดาวน์โหลด PDF พร้อมพิมพ์</strong> แล้วสั่งพิมพ์ที่ "ขนาดจริง / 100%"',
+    helpP4: '<strong>ความเป็นส่วนตัว:</strong> ทุกขั้นตอนทำ<strong>ในเบราว์เซอร์ของคุณ</strong> ไม่อัปโหลด และล้างภาพเมื่อปิดหน้าเว็บ',
+    helpP5: '<strong>เพิ่มลงหน้าจอโฮม:</strong> Safari แชร์ → <strong>เพิ่มไปยังหน้าจอโฮม</strong>; Chrome เมนู → <strong>ติดตั้งแอป</strong>',
+    checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต',
+    browserUpdates: 'แท็บเบราว์เซอร์จะตรวจสอบอัปเดตอัตโนมัติเมื่อออนไลน์',
+    updates: 'แอปที่ติดตั้งจะอัปเดตเมื่อคุณกดปุ่มนี้เท่านั้น',
+    checking: 'กำลังตรวจสอบ…',
+    latest: 'เป็นเวอร์ชันล่าสุดแล้ว',
+    updated: 'อัปเดตแล้ว เปิดใหม่อีกครั้งเพื่อใช้งาน',
+    updateFailed: 'ตรวจสอบอัปเดตไม่สำเร็จ',
+    downloadOffline: 'ดาวน์โหลดไฟล์ HTML ออฟไลน์',
+    offlineHint: 'บันทึกไฟล์เดี่ยว (Ctrl+S / ⌘S) เพื่อใช้งานแบบไม่ใช้เน็ต',
+    fixedVersion: 'ไฟล์ออฟไลน์นี้จะคงเวอร์ชันที่บันทึกไว้',
+    otherApps: 'ดูเว็บแอปอื่นของ TaiOne ↗',
+    otherAppsAria: 'ดูเว็บแอปอื่นของ TaiOne (เปิดแท็บใหม่)'
+  }
+};
+
+function matchSupportedLocale(tag) {
+  if (!tag || typeof tag !== 'string') return null;
+  const norm = tag.trim().replace(/_/g, '-');
+  const lower = norm.toLowerCase();
+  if (lower.startsWith('zh')) {
+    if (lower.includes('hant') || lower.includes('-tw') || lower.includes('-hk') || lower.includes('-mo')) {
+      return 'zh-TW';
+    }
+    if (lower.includes('hans') || lower.includes('-cn') || lower.includes('-sg')) {
+      return 'zh-CN';
+    }
+    return 'zh-TW';
+  }
+  const base = lower.split('-')[0];
+  if (Object.prototype.hasOwnProperty.call(messages, norm)) return norm;
+  if (Object.prototype.hasOwnProperty.call(messages, base)) return base;
+  return null;
+}
+
+function resolveLocale(manualLang) {
+  try {
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    const matchedUrl = matchSupportedLocale(urlLang);
+    if (matchedUrl) return matchedUrl;
+  } catch (_) {}
+
+  const matchedManual = matchSupportedLocale(manualLang);
+  if (matchedManual) return matchedManual;
+
+  const primary = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return matchSupportedLocale(primary) || 'en';
+}
+</script>
+<script>
+/**
+ * Minimal zero-dependency PDF 1.4 writer for embedding a single 300 DPI JPEG
+ * onto an exact physical-dimension page (in millimeters).
+ */
+(function (global) {
+  'use strict';
+
+  const MM_TO_PT = 72 / 25.4;
+
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1] || '';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function encodeAscii(str) {
+    const out = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i += 1) {
+      out[i] = str.charCodeAt(i) & 0xff;
+    }
+    return out;
+  }
+
+  function concatChunks(chunks) {
+    let total = 0;
+    for (const c of chunks) total += c.length;
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.length;
+    }
+    return out;
+  }
+
+  function padOffset(num) {
+    return String(num).padStart(10, '0');
+  }
+
+  /**
+   * Build a single-page PDF Blob containing a full-bleed JPEG image at exact mm dimensions.
+   * @param {string} jpegDataUrl - data:image/jpeg;base64,...
+   * @param {number} pixelWidth - JPEG width in pixels
+   * @param {number} pixelHeight - JPEG height in pixels
+   * @param {number} pageWidthMm - Physical page width in mm
+   * @param {number} pageHeightMm - Physical page height in mm
+   * @returns {Blob}
+   */
+  function buildSingleImagePdf(jpegDataUrl, pixelWidth, pixelHeight, pageWidthMm, pageHeightMm) {
+    const jpegBytes = dataUrlToUint8Array(jpegDataUrl);
+    const ptW = (pageWidthMm * MM_TO_PT).toFixed(2);
+    const ptH = (pageHeightMm * MM_TO_PT).toFixed(2);
+
+    const chunks = [];
+    const offsets = [0]; // index 0 is free object 0
+    let bytePos = 0;
+
+    function pushBytes(arr) {
+      chunks.push(arr);
+      bytePos += arr.length;
+    }
+
+    function pushStr(str) {
+      pushBytes(encodeAscii(str));
+    }
+
+    // Header + binary comment
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+    // 1: Catalog
+    offsets.push(bytePos);
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    // 2: Pages
+    offsets.push(bytePos);
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    // 3: Page
+    offsets.push(bytePos);
+    pushStr(
+      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] ` +
+      `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+    );
+
+    // 4: Image XObject (DCTDecode / JPEG)
+    offsets.push(bytePos);
+    pushStr(
+      `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+    );
+    pushBytes(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+
+    // 5: Content stream
+    const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im0 Do\nQ\n`;
+    offsets.push(bytePos);
+    pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+    // Cross-reference table
+    const xrefStart = bytePos;
+    pushStr(`xref\n0 ${offsets.length}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let i = 1; i < offsets.length; i += 1) {
+      pushStr(`${padOffset(offsets[i])} 00000 n \n`);
+    }
+
+    // Trailer
+    pushStr(
+      `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`
+    );
+
+    return new Blob([concatChunks(chunks)], { type: 'application/pdf' });
+  }
+
+  global.PrintSheetPdf = { buildSingleImagePdf };
+})(window);
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const PREFS_KEY = 'print-sheet:prefs:v1';
+  const LANG_KEY = 'print-sheet:lang:v1';
+
+  const TEMPLATES = [
+    {
+      id: 'id-both',
+      nameKey: 'tplIdBoth',
+      paperLabel: 'A4',
+      ratio: 'a4',
+      pageW: 210,
+      pageH: 297,
+      pxW: 2480,
+      pxH: 3508,
+      metaKey: 'metaA4Exact',
+      slots: [
+        { id: 'front', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 62.2, y: 66, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'back', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 62.2, y: 150, w: 85.6, h: 54, defaultFit: 'cover' }
+      ]
+    },
+    {
+      id: 'id-passbook',
+      nameKey: 'tplIdPassbook',
+      paperLabel: 'A4',
+      ratio: 'a4',
+      pageW: 210,
+      pageH: 297,
+      pxW: 2480,
+      pxH: 3508,
+      metaKey: 'metaA4Exact',
+      slots: [
+        { id: 'id1', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 13.4, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'id2', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 111.0, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'book', labelKey: 'slotBook', dim: '160 × 105 mm', x: 25, y: 124, w: 160, h: 105, defaultFit: 'contain' }
+      ]
+    },
+    {
+      id: 'receipts-4',
+      nameKey: 'tplReceipts4',
+      paperLabel: 'A4',
+      ratio: 'a4',
+      pageW: 210,
+      pageH: 297,
+      pxW: 2480,
+      pxH: 3508,
+      metaKey: 'metaA4Grid',
+      slots: [
+        { id: 'r1', labelKey: 'slotReceipt', labelNum: 1, dim: '90 × 126 mm', x: 12, y: 18, w: 90, h: 126, defaultFit: 'contain' },
+        { id: 'r2', labelKey: 'slotReceipt', labelNum: 2, dim: '90 × 126 mm', x: 108, y: 18, w: 90, h: 126, defaultFit: 'contain' },
+        { id: 'r3', labelKey: 'slotReceipt', labelNum: 3, dim: '90 × 126 mm', x: 12, y: 152, w: 90, h: 126, defaultFit: 'contain' },
+        { id: 'r4', labelKey: 'slotReceipt', labelNum: 4, dim: '90 × 126 mm', x: 108, y: 152, w: 90, h: 126, defaultFit: 'contain' }
+      ]
+    },
+    {
+      id: 'photo-4x6',
+      nameKey: 'tplPhoto4x6',
+      paperLabel: '4×6',
+      ratio: '4x6',
+      pageW: 152.4,
+      pageH: 101.6,
+      pxW: 1800,
+      pxH: 1200,
+      metaKey: 'meta4x6',
+      tiled2Inch: true,
+      slots: [
+        { id: 'portrait', labelKey: 'slotPortrait', dim: '35 × 45 mm × 8', x: 6.2, y: 5.8, w: 140, h: 90, defaultFit: 'cover' }
+      ]
+    }
+  ];
+
+  const state = {
+    lang: 'en',
+    manualLang: '',
+    templateId: 'id-both',
+    watermarkEnabled: false,
+    watermarkText: '',
+    watermarkCustom: false,
+    bwEnabled: false,
+    photos: {},
+    activeSlotId: null,
+    toastTimer: null
+  };
+
+  const els = {
+    versionBadge: document.getElementById('version-badge'),
+    templateBarMobile: document.getElementById('template-bar-mobile'),
+    templateBarDesktop: document.getElementById('template-bar-desktop'),
+    paperSheet: document.getElementById('paper-sheet'),
+    paperMeta: document.getElementById('paper-meta'),
+    paperSlots: document.getElementById('paper-slots'),
+    toggleWatermark: document.getElementById('toggle-watermark'),
+    toggleBw: document.getElementById('toggle-bw'),
+    watermarkDrawer: document.getElementById('watermark-drawer'),
+    watermarkInput: document.getElementById('watermark-input'),
+    watermarkPresets: document.getElementById('watermark-presets'),
+    btnExportPdf: document.getElementById('btn-export-pdf'),
+    btnExportPdfLabel: document.getElementById('btn-export-pdf-label'),
+    btnExportJpg: document.getElementById('btn-export-jpg'),
+    btnPrint: document.getElementById('btn-print'),
+    btnClear: document.getElementById('btn-clear'),
+    fileInput: document.getElementById('file-input'),
+    toast: document.getElementById('toast'),
+    printOnlyImg: document.getElementById('print-only-img'),
+    helpBtn: document.getElementById('help-btn'),
+    helpModal: document.getElementById('help-modal'),
+    helpCloseBtn: document.getElementById('help-close-btn'),
+    langSelect: document.getElementById('language-select'),
+    otherAppsLink: document.getElementById('other-apps-link')
+  };
+
+  function t(key) {
+    const dict = messages[state.lang] || messages.en;
+    return dict[key] !== undefined ? dict[key] : (messages.en[key] || key);
+  }
+
+  function getCurrentTemplate() {
+    return TEMPLATES.find((tpl) => tpl.id === state.templateId) || TEMPLATES[0];
+  }
+
+  function loadPrefs() {
+    try {
+      state.manualLang = localStorage.getItem(LANG_KEY) || '';
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (TEMPLATES.some((tpl) => tpl.id === parsed.templateId)) {
+            state.templateId = parsed.templateId;
+          }
+          if (typeof parsed.watermarkEnabled === 'boolean') {
+            state.watermarkEnabled = parsed.watermarkEnabled;
+          }
+          if (typeof parsed.watermarkText === 'string' && parsed.watermarkText.trim()) {
+            state.watermarkText = parsed.watermarkText.slice(0, 28);
+            state.watermarkCustom = Boolean(parsed.watermarkCustom);
+          }
+          if (typeof parsed.bwEnabled === 'boolean') {
+            state.bwEnabled = parsed.bwEnabled;
+          }
+        }
+      }
+    } catch (_) {}
+
+    state.lang = resolveLocale(state.manualLang);
+    if (!state.watermarkCustom || !state.watermarkText) {
+      state.watermarkText = t('preset1');
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({
+          templateId: state.templateId,
+          watermarkEnabled: state.watermarkEnabled,
+          watermarkText: state.watermarkText,
+          watermarkCustom: state.watermarkCustom,
+          bwEnabled: state.bwEnabled
+        })
+      );
+    } catch (_) {}
+  }
+
+  function populateLanguageSelect() {
+    els.langSelect.innerHTML = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = '';
+    autoOpt.textContent = t('autoLang');
+    els.langSelect.appendChild(autoOpt);
+
+    for (const [code, label] of Object.entries(LOCALE_NAMES)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = label;
+      els.langSelect.appendChild(opt);
+    }
+    els.langSelect.value = state.manualLang || '';
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('appName');
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', t('description'));
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t('appName'));
+    const appNameMeta = document.querySelector('meta[name="application-name"]');
+    if (appNameMeta) appNameMeta.setAttribute('content', t('appName'));
+
+    document.querySelectorAll('[data-text]').forEach((el) => {
+      const key = el.dataset.text;
+      if (key) el.textContent = t(key);
+    });
+
+    els.helpBtn.setAttribute('aria-label', t('helpLabel'));
+    els.helpCloseBtn.setAttribute('aria-label', t('closeLabel'));
+    els.watermarkInput.placeholder = t('watermarkPlaceholder');
+    if (els.otherAppsLink) {
+      els.otherAppsLink.setAttribute('aria-label', t('otherAppsAria'));
+    }
+
+    document.getElementById('help-p1').innerHTML = t('helpP1');
+    document.getElementById('help-p2').innerHTML = t('helpP2');
+    document.getElementById('help-p3').innerHTML = t('helpP3');
+    document.getElementById('help-p4').innerHTML = t('helpP4');
+    document.getElementById('help-p5').innerHTML = t('helpP5');
+
+    els.watermarkPresets.querySelectorAll('.chip-btn').forEach((btn) => {
+      const key = btn.dataset.presetKey;
+      if (key) btn.textContent = t(key);
+    });
+
+    populateLanguageSelect();
+  }
+
+  function showToast(msg) {
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    els.toast.textContent = msg;
+    els.toast.hidden = false;
+    state.toastTimer = setTimeout(() => {
+      els.toast.hidden = true;
+    }, 2600);
+  }
+
+  function hasAnyPhotoInCurrentTemplate() {
+    const tpl = getCurrentTemplate();
+    return tpl.slots.some((s) => Boolean(state.photos[s.id]));
+  }
+
+  window.PrintSheetHasPhotos = () => Object.keys(state.photos).length > 0;
+
+  function updateControlsUI() {
+    const tpl = getCurrentTemplate();
+    els.toggleWatermark.checked = state.watermarkEnabled;
+    els.toggleBw.checked = state.bwEnabled;
+    els.watermarkDrawer.hidden = !state.watermarkEnabled;
+    if (els.watermarkInput.value !== state.watermarkText) {
+      els.watermarkInput.value = state.watermarkText;
+    }
+    els.btnExportPdfLabel.textContent = `${t('exportPdfPrefix')} (${tpl.paperLabel})`;
+    els.btnClear.disabled = !hasAnyPhotoInCurrentTemplate();
+  }
+
+  function renderTemplateBars() {
+    const containers = [els.templateBarMobile, els.templateBarDesktop];
+    for (const container of containers) {
+      container.innerHTML = '';
+      for (const tpl of TEMPLATES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'template-btn';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', tpl.id === state.templateId ? 'true' : 'false');
+        btn.dataset.templateId = tpl.id;
+        btn.textContent = t(tpl.nameKey);
+        btn.addEventListener('click', () => {
+          if (state.templateId === tpl.id) return;
+          state.templateId = tpl.id;
+          savePrefs();
+          renderAll();
+        });
+        container.appendChild(btn);
+      }
+    }
+  }
+
+  function drawPhotoInRect(ctx, entry, dx, dy, dw, dh, applyBw) {
+    const img = entry.img;
+    const rot = entry.rotate || 0;
+    const isQuarterTurn = rot === 90 || rot === 270;
+    const srcW = isQuarterTurn ? img.naturalHeight : img.naturalWidth;
+    const srcH = isQuarterTurn ? img.naturalWidth : img.naturalHeight;
+
+    const scale = entry.fit === 'contain'
+      ? Math.min(dw / srcW, dh / srcH)
+      : Math.max(dw / srcW, dh / srcH);
+
+    const drawW = img.naturalWidth * scale;
+    const drawH = img.naturalHeight * scale;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(dx, dy, dw, dh);
+    ctx.clip();
+
+    if (applyBw) {
+      ctx.filter = 'grayscale(100%) contrast(1.28) brightness(1.06)';
+    }
+
+    ctx.translate(dx + dw / 2, dy + dh / 2);
+    ctx.rotate((rot * Math.PI) / 180);
+    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawWatermarkInRect(ctx, text, dx, dy, dw, dh) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(dx, dy, dw, dh);
+    ctx.clip();
+
+    const fontSize = Math.max(12, Math.round(Math.min(dw, dh) * 0.13));
+    ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+    ctx.fillStyle = 'rgba(44, 41, 37, 0.25)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.translate(dx + dw / 2, dy + dh / 2);
+    ctx.rotate((-24 * Math.PI) / 180);
+
+    const stepX = Math.max(ctx.measureText(clean).width + fontSize * 1.4, dw * 0.6);
+    const stepY = fontSize * 2.4;
+    const diag = Math.hypot(dw, dh);
+
+    for (let y = -diag / 2; y <= diag / 2; y += stepY) {
+      for (let x = -diag / 2; x <= diag / 2; x += stepX) {
+        ctx.fillText(clean, x, y);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTiled2InchPhotos(ctx, entry, dx, dy, dw, dh, applyBw) {
+    const cols = 4;
+    const rows = 2;
+    const cellW = dw / cols;
+    const cellH = dh / rows;
+    const gap = Math.max(2, dw * 0.004);
+
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(dx, dy, dw, dh);
+
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const cx = dx + c * cellW + gap / 2;
+        const cy = dy + r * cellH + gap / 2;
+        const cw = cellW - gap;
+        const ch = cellH - gap;
+        drawPhotoInRect(ctx, entry, cx, cy, cw, ch, applyBw);
+        if (state.watermarkEnabled && state.watermarkText.trim()) {
+          drawWatermarkInRect(ctx, state.watermarkText, cx, cy, cw, ch);
+        }
+        ctx.strokeStyle = 'rgba(139, 115, 85, 0.35)';
+        ctx.lineWidth = Math.max(1, dw * 0.0012);
+        ctx.strokeRect(cx, cy, cw, ch);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderSlotCanvas(canvas, slot, entry, tpl) {
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(160, Math.round((rect.width || 240) * ratio));
+    const h = Math.max(100, Math.round((rect.height || 160) * ratio));
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    if (tpl.tiled2Inch) {
+      drawTiled2InchPhotos(ctx, entry, 0, 0, w, h, state.bwEnabled);
+    } else {
+      drawPhotoInRect(ctx, entry, 0, 0, w, h, state.bwEnabled);
+      if (state.watermarkEnabled && state.watermarkText.trim()) {
+        drawWatermarkInRect(ctx, state.watermarkText, 0, 0, w, h);
+      }
+    }
+  }
+
+  function slotDisplayLabel(slot) {
+    const base = t(slot.labelKey);
+    return slot.labelNum ? `${base} ${slot.labelNum}` : base;
+  }
+
+  function renderPaper() {
+    const tpl = getCurrentTemplate();
+    els.paperSheet.dataset.ratio = tpl.ratio;
+    els.paperMeta.textContent = t(tpl.metaKey);
+    els.paperSlots.innerHTML = '';
+
+    for (const slot of tpl.slots) {
+      const label = slotDisplayLabel(slot);
+      const slotEl = document.createElement('div');
+      slotEl.className = 'sheet-slot' + (tpl.tiled2Inch ? ' photo-grid-slot' : '');
+      slotEl.dataset.slotId = slot.id;
+      slotEl.setAttribute('role', 'button');
+      slotEl.setAttribute('tabindex', '0');
+      slotEl.setAttribute('aria-label', `${label} (${slot.dim})`);
+
+      slotEl.style.left = `${(slot.x / tpl.pageW) * 100}%`;
+      slotEl.style.top = `${(slot.y / tpl.pageH) * 100}%`;
+      slotEl.style.width = `${(slot.w / tpl.pageW) * 100}%`;
+      slotEl.style.height = `${(slot.h / tpl.pageH) * 100}%`;
+
+      const entry = state.photos[slot.id];
+
+      if (entry) {
+        slotEl.classList.add('has-image');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'slot-canvas';
+        slotEl.appendChild(canvas);
+
+        const tools = document.createElement('div');
+        tools.className = 'slot-tools';
+
+        const btnRot = document.createElement('button');
+        btnRot.type = 'button';
+        btnRot.className = 'slot-action-btn';
+        btnRot.textContent = '↻';
+        btnRot.title = t('rotateTitle');
+        btnRot.setAttribute('aria-label', t('rotateTitle'));
+        btnRot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          entry.rotate = (entry.rotate + 90) % 360;
+          renderPaper();
+        });
+
+        const btnFit = document.createElement('button');
+        btnFit.type = 'button';
+        btnFit.className = 'slot-action-btn';
+        btnFit.textContent = entry.fit === 'cover' ? '⤢' : '⤡';
+        btnFit.title = entry.fit === 'cover' ? t('fitCoverTitle') : t('fitContainTitle');
+        btnFit.setAttribute('aria-label', btnFit.title);
+        btnFit.addEventListener('click', (e) => {
+          e.stopPropagation();
+          entry.fit = entry.fit === 'cover' ? 'contain' : 'cover';
+          renderPaper();
+        });
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'slot-action-btn';
+        btnDel.textContent = '×';
+        btnDel.title = t('removeTitle');
+        btnDel.setAttribute('aria-label', t('removeTitle'));
+        btnDel.addEventListener('click', (e) => {
+          e.stopPropagation();
+          delete state.photos[slot.id];
+          renderAll();
+        });
+
+        tools.append(btnRot, btnFit, btnDel);
+        slotEl.appendChild(tools);
+
+        requestAnimationFrame(() => renderSlotCanvas(canvas, slot, entry, tpl));
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'slot-placeholder';
+        const plus = document.createElement('span');
+        plus.className = 'slot-plus';
+        plus.textContent = '＋';
+        const lbl = document.createElement('span');
+        lbl.className = 'slot-label';
+        lbl.textContent = label;
+        const dim = document.createElement('span');
+        dim.className = 'slot-dim';
+        dim.textContent = slot.dim;
+        placeholder.append(plus, lbl, dim);
+        slotEl.appendChild(placeholder);
+      }
+
+      const openPicker = () => {
+        state.activeSlotId = slot.id;
+        els.fileInput.value = '';
+        els.fileInput.click();
+      };
+
+      slotEl.addEventListener('click', openPicker);
+      slotEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPicker();
+        }
+      });
+
+      slotEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        slotEl.classList.add('is-dragover');
+      });
+      slotEl.addEventListener('dragleave', () => {
+        slotEl.classList.remove('is-dragover');
+      });
+      slotEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slotEl.classList.remove('is-dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          loadFileIntoSlot(file, slot.id);
+        }
+      });
+
+      els.paperSlots.appendChild(slotEl);
+    }
+  }
+
+  function loadFileIntoSlot(file, slotId) {
+    const tpl = getCurrentTemplate();
+    const slot = tpl.slots.find((s) => s.id === slotId);
+    if (!slot) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        state.photos[slotId] = {
+          img,
+          rotate: 0,
+          fit: slot.defaultFit || 'cover'
+        };
+        renderAll();
+      };
+      img.onerror = () => showToast(t('toastLoadError'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => showToast(t('toastLoadError'));
+    reader.readAsDataURL(file);
+  }
+
+  function renderExportCanvas() {
+    const tpl = getCurrentTemplate();
+    const canvas = document.createElement('canvas');
+    canvas.width = tpl.pxW;
+    canvas.height = tpl.pxH;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, tpl.pxW, tpl.pxH);
+
+    const scaleX = tpl.pxW / tpl.pageW;
+    const scaleY = tpl.pxH / tpl.pageH;
+
+    for (const slot of tpl.slots) {
+      const entry = state.photos[slot.id];
+      if (!entry) continue;
+
+      const dx = Math.round(slot.x * scaleX);
+      const dy = Math.round(slot.y * scaleY);
+      const dw = Math.round(slot.w * scaleX);
+      const dh = Math.round(slot.h * scaleY);
+
+      if (tpl.tiled2Inch) {
+        drawTiled2InchPhotos(ctx, entry, dx, dy, dw, dh, state.bwEnabled);
+      } else {
+        drawPhotoInRect(ctx, entry, dx, dy, dw, dh, state.bwEnabled);
+        if (state.watermarkEnabled && state.watermarkText.trim()) {
+          drawWatermarkInRect(ctx, state.watermarkText, dx, dy, dw, dh);
+        }
+        ctx.strokeStyle = 'rgba(139, 115, 85, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dx, dy, dw, dh);
+      }
+    }
+
+    return canvas;
+  }
+
+  function formatDateStamp() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  }
+
+  function triggerDownload(blobOrUrl, filename) {
+    const url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (typeof blobOrUrl !== 'string') {
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  }
+
+  function handleExportPdf() {
+    if (!hasAnyPhotoInCurrentTemplate()) {
+      showToast(t('toastNeedPhoto'));
+      return;
+    }
+    const tpl = getCurrentTemplate();
+    const canvas = renderExportCanvas();
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    const pdfBlob = window.PrintSheetPdf.buildSingleImagePdf(
+      jpegDataUrl,
+      tpl.pxW,
+      tpl.pxH,
+      tpl.pageW,
+      tpl.pageH
+    );
+    triggerDownload(pdfBlob, `print-sheet-${tpl.id}-${formatDateStamp()}.pdf`);
+    showToast(t('toastPdfDone'));
+  }
+
+  function handleExportJpg() {
+    if (!hasAnyPhotoInCurrentTemplate()) {
+      showToast(t('toastNeedPhoto'));
+      return;
+    }
+    const tpl = getCurrentTemplate();
+    const canvas = renderExportCanvas();
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    triggerDownload(jpegDataUrl, `print-sheet-${tpl.id}-${formatDateStamp()}.jpg`);
+    showToast(t('toastJpgDone'));
+  }
+
+  function handlePrint() {
+    if (!hasAnyPhotoInCurrentTemplate()) {
+      showToast(t('toastNeedPhoto'));
+      return;
+    }
+    const canvas = renderExportCanvas();
+    els.printOnlyImg.src = canvas.toDataURL('image/jpeg', 0.92);
+    els.printOnlyImg.onload = () => {
+      window.print();
+    };
+  }
+
+  function handleClear() {
+    const tpl = getCurrentTemplate();
+    for (const slot of tpl.slots) {
+      delete state.photos[slot.id];
+    }
+    renderAll();
+    showToast(t('toastCleared'));
+  }
+
+  function openHelp() {
+    els.helpModal.hidden = false;
+    els.helpCloseBtn.focus();
+  }
+
+  function closeHelp() {
+    els.helpModal.hidden = true;
+    els.helpBtn.focus();
+  }
+
+  function renderAll() {
+    applyTranslations();
+    renderTemplateBars();
+    renderPaper();
+    updateControlsUI();
+  }
+
+  function bindEvents() {
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && state.activeSlotId) {
+        loadFileIntoSlot(file, state.activeSlotId);
+      }
+    });
+
+    els.toggleWatermark.addEventListener('change', () => {
+      state.watermarkEnabled = els.toggleWatermark.checked;
+      savePrefs();
+      updateControlsUI();
+      renderPaper();
+    });
+
+    els.toggleBw.addEventListener('change', () => {
+      state.bwEnabled = els.toggleBw.checked;
+      savePrefs();
+      renderPaper();
+    });
+
+    els.watermarkInput.addEventListener('input', () => {
+      state.watermarkText = els.watermarkInput.value;
+      state.watermarkCustom = true;
+      savePrefs();
+      renderPaper();
+    });
+
+    els.watermarkPresets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      const key = btn.dataset.presetKey;
+      state.watermarkText = key ? t(key) : t('preset1');
+      state.watermarkCustom = true;
+      els.watermarkInput.value = state.watermarkText;
+      savePrefs();
+      renderPaper();
+    });
+
+    els.langSelect.addEventListener('change', () => {
+      state.manualLang = els.langSelect.value;
+      try {
+        if (state.manualLang) localStorage.setItem(LANG_KEY, state.manualLang);
+        else localStorage.removeItem(LANG_KEY);
+        if (location.protocol !== 'file:' && history.replaceState) {
+          const u = new URL(location.href);
+          if (u.searchParams.has('lang')) {
+            u.searchParams.delete('lang');
+            history.replaceState(history.state, '', u.href);
+          }
+        }
+      } catch (_) {}
+      state.lang = resolveLocale(state.manualLang);
+      if (!state.watermarkCustom) {
+        state.watermarkText = t('preset1');
+      }
+      renderAll();
+    });
+
+    els.btnExportPdf.addEventListener('click', handleExportPdf);
+    els.btnExportJpg.addEventListener('click', handleExportJpg);
+    els.btnPrint.addEventListener('click', handlePrint);
+    els.btnClear.addEventListener('click', handleClear);
+
+    els.helpBtn.addEventListener('click', openHelp);
+    els.helpCloseBtn.addEventListener('click', closeHelp);
+    els.helpModal.addEventListener('click', (e) => {
+      if (e.target === els.helpModal) closeHelp();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !els.helpModal.hidden) {
+        closeHelp();
+      }
+    });
+  }
+
+  function init() {
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
+    loadPrefs();
+    bindEvents();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

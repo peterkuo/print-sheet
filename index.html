@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Print Sheet">
+  <meta name="application-name" content="Print Sheet">
+  <title>Print Sheet</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/print-sheet/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/print-sheet/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/print-sheet/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/print-sheet/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/print-sheet/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/print-sheet/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/print-sheet/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/print-sheet/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/print-sheet/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/print-sheet/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/print-sheet/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/print-sheet/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/print-sheet/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/print-sheet/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/print-sheet/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/print-sheet/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/print-sheet/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/print-sheet/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/print-sheet/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/print-sheet/?lang=th">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./pdf-writer.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
+        <span class="version-badge" dir="ltr" id="version-badge">v001 <span class="author-tag">by TaiOne</span></span>
+      </div>
+      <div class="top-actions">
+        <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
+        <button type="button" class="icon-btn help-btn" id="help-btn" aria-label="Help" aria-haspopup="dialog" aria-controls="help-modal">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="desk-area" aria-label="Paper preview">
+        <div class="template-bar mobile-only" role="tablist" aria-label="Sheet layout" id="template-bar-mobile"></div>
+
+        <div class="paper-stage" id="paper-stage">
+          <div class="paper-sheet" id="paper-sheet" data-ratio="a4">
+            <div class="paper-meta" id="paper-meta" aria-hidden="true">A4 · 210 × 297 mm · 1:1 true scale</div>
+            <div class="paper-slots" id="paper-slots"></div>
+            <div class="paper-footer-mark" id="paper-footer-mark" data-text="paperFooter" aria-hidden="true">Processed locally · Not saved</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="Layout and export controls">
+        <div class="panel-block desktop-only">
+          <div class="section-label" data-text="paperSection">Sheet layout</div>
+          <div class="template-grid" role="tablist" aria-label="Sheet layout" id="template-bar-desktop"></div>
+        </div>
+
+        <div class="panel-block adjustments-block">
+          <div class="toggle-row">
+            <label class="switch-chip" for="toggle-watermark">
+              <input type="checkbox" id="toggle-watermark">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text" data-text="watermarkToggle">Watermark</span>
+            </label>
+
+            <label class="switch-chip" for="toggle-bw">
+              <input type="checkbox" id="toggle-bw">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text" data-text="bwToggle">B&amp;W Photocopy</span>
+            </label>
+          </div>
+
+          <div class="watermark-drawer" id="watermark-drawer" hidden>
+            <label class="sr-only" for="watermark-input" data-text="watermarkToggle">Watermark</label>
+            <input type="text" id="watermark-input" class="watermark-input" maxlength="28" placeholder="Watermark text, e.g. For application only">
+            <div class="preset-chips" id="watermark-presets" aria-label="Watermark presets">
+              <button type="button" class="chip-btn" data-preset-key="preset1">For application only</button>
+              <button type="button" class="chip-btn" data-preset-key="preset2">For ID verification only</button>
+              <button type="button" class="chip-btn" data-preset-key="preset3">Not for other use</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block export-block">
+          <button type="button" class="primary-btn" id="btn-export-pdf">
+            <span id="btn-export-pdf-label">Download Print PDF (A4)</span>
+          </button>
+
+          <div class="secondary-actions">
+            <button type="button" class="text-btn" id="btn-export-jpg" data-text="exportJpg">Save JPG</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn" id="btn-print" data-text="printBtn">Print</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn danger-text" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <input type="file" id="file-input" accept="image/*" hidden>
+  </div>
+
+  <!-- Print-only crisp canvas image -->
+  <div class="print-only-container" id="print-only-container" aria-hidden="true">
+    <img id="print-only-img" alt="">
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-modal-title" data-text="helpTitle">How to use</h2>
+        <button type="button" class="icon-btn close-btn" id="help-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lang-row">
+          <label for="language-select" data-text="languageLabel">Language</label>
+          <select id="language-select" class="lang-select" aria-label="Language"></select>
+        </div>
+
+        <p id="help-p1"></p>
+        <p id="help-p2"></p>
+        <p id="help-p3"></p>
+        <p id="help-p4"></p>
+        <p id="help-p5"></p>
+
+        <div class="help-section">
+          <!-- web:install -->
+          <button type="button" id="update" class="secondary-pill-btn" data-text="checkUpdate" hidden>Check for updates &amp; install</button>
+          <p class="help-subtext" data-text="browserUpdates">Browser tabs check for updates automatically when online.</p>
+          <div id="updateStatus" class="help-status" role="status" aria-live="polite"></div>
+          <a id="offline" class="secondary-pill-btn" href="./offline.html" download="print-sheet-v001.html" data-text="downloadOffline">Download single-file offline HTML</a>
+          <p class="help-subtext" data-text="offlineHint">Save a standalone HTML copy (Ctrl+S / ⌘S) that works without internet.</p>
+          <!-- /web:install -->
+        </div>
+
+        <p class="license-row"><a href="./LICENSE" dir="ltr">MIT License</a> · TaiOne</p>
+      </div>
+      <div class="modal-footer">
+        <a class="other-apps-link" id="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" aria-label="View TaiOne's other web apps (opens in new tab)" data-text="otherApps">View TaiOne's other web apps ↗</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
