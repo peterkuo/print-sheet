@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f3f0e8">
   <meta name="description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Print Sheet">
+  <meta property="og:description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta property="og:url" content="https://peterkuo.github.io/print-sheet/">
+  <meta property="og:image" content="https://peterkuo.github.io/print-sheet/icons/app-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Print Sheet">
@@ -49,7 +54,7 @@
     <header class="top-bar">
       <div class="brand-group">
         <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
-        <span class="version-badge" dir="ltr" id="version-badge">v001 <span class="author-tag">by TaiOne</span></span>
+        <span class="version-badge" dir="ltr" id="version-badge">v002 <span class="author-tag">by TaiOne</span></span>
       </div>
       <div class="top-actions">
         <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
@@ -118,7 +123,19 @@
       </aside>
     </main>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="error-banner" id="error-banner" role="alert" hidden>
+      <span class="error-banner-msg" id="error-banner-msg" data-text="errorBannerMsg">Something went wrong.</span>
+      <div class="error-banner-actions">
+        <button type="button" class="error-banner-btn" id="error-reset-btn" data-text="errorResetBtn">Reset settings &amp; reload</button>
+        <button type="button" class="error-banner-btn is-primary" id="error-reload-btn" data-text="errorReloadBtn">Reload</button>
+        <button type="button" class="error-banner-dismiss" id="error-dismiss-btn" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span class="toast-text" id="toast-text"></span>
+      <button type="button" class="toast-action-btn" id="toast-action-btn" hidden></button>
+    </div>
     <input type="file" id="file-input" accept="image/*" hidden>
   </div>
 
@@ -135,6 +152,17 @@
         <button type="button" class="icon-btn close-btn" id="help-close-btn" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
+        <div class="share-row">
+          <button type="button" class="share-btn" id="help-share-btn">
+            <span class="share-icon" aria-hidden="true">↗</span>
+            <span data-text="shareBtn">Share this tool</span>
+          </button>
+          <div class="share-fallback" id="share-fallback" hidden>
+            <label for="share-fallback-input" class="help-subtext" data-text="shareFallbackHint">Copy this link manually:</label>
+            <input type="text" id="share-fallback-input" class="watermark-input share-fallback-input" readonly value="https://peterkuo.github.io/print-sheet/">
+          </div>
+        </div>
+
         <div class="lang-row">
           <label for="language-select" data-text="languageLabel">Language</label>
           <select id="language-select" class="lang-select" aria-label="Language"></select>
@@ -145,14 +173,19 @@
         <p id="help-p3"></p>
         <p id="help-p4"></p>
         <p id="help-p5"></p>
+        <p class="help-subtext shortcut-hint" id="shortcut-hint" data-text="shortcutHint">Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy</p>
 
         <div class="help-section">
           <!-- web:install -->
           <button type="button" id="update" class="secondary-pill-btn" data-text="checkUpdate" hidden>Check for updates &amp; install</button>
           <p class="help-subtext" data-text="browserUpdates">Browser tabs check for updates automatically when online.</p>
           <div id="updateStatus" class="help-status" role="status" aria-live="polite"></div>
-          <a id="offline" class="secondary-pill-btn" href="./offline.html" download="print-sheet-v001.html" data-text="downloadOffline">Download single-file offline HTML</a>
+          <a id="offline" class="secondary-pill-btn" href="./offline.html" download="print-sheet-v002.html" data-text="downloadOffline">Download single-file offline HTML</a>
           <p class="help-subtext" data-text="offlineHint">Save a standalone HTML copy (Ctrl+S / ⌘S) that works without internet.</p>
+          <details id="versions" class="versions-details" hidden>
+            <summary data-text="pastVersions">Previous versions</summary>
+            <ul id="pastVersions" class="past-versions-list"></ul>
+          </details>
           <!-- /web:install -->
         </div>
 

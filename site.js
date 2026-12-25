@@ -122,7 +122,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     note.dir = 'auto';
     note.style.display = 'block';
     note.style.marginTop = '4px';
-    note.style.color = '#6f6a61';
+    note.style.color = '#5c574e';
     note.style.overflowWrap = 'anywhere';
     function translate() {
       const lang = document.documentElement.lang.replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
@@ -134,4 +134,30 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, { once: true });
   else notice();
+})();
+
+// Load archived past releases online only (never fails or blocks offline use).
+(() => {
+  if (typeof window === 'undefined' || location.protocol === 'file:') return;
+  const details = document.getElementById('versions');
+  const list = document.getElementById('pastVersions');
+  if (!details || !list) return;
+  fetch('./history/index.json', { cache: 'no-store' })
+    .then(res => (res.ok ? res.json() : []))
+    .then(rows => {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      list.innerHTML = '';
+      for (const row of rows) {
+        if (!row || !/^v\d{3,}$/.test(row.version)) continue;
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = './history/' + row.version + '.html';
+        a.textContent = row.date ? `${row.version} · ${row.date}` : row.version;
+        a.dir = 'ltr';
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+      if (list.children.length > 0) details.hidden = false;
+    })
+    .catch(() => {});
 })();

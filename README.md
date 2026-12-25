@@ -34,8 +34,11 @@ Works on iPhone, iPad, Android phones/tablets, and desktop browsers (drag-and-dr
 
 ```bash
 node tools/build-offline.mjs
+node --test tools/verify.mjs
 python -m http.server 8761
 ```
+
+Previous releases are archived under `./history/` with `history/index.json`. Automated static, unit, and Playwright smoke checks run via GitHub Actions (`.github/workflows/verify.yml`).
 
 ## Author & License
 I write under the pen name **TaiOne**, which sounds like Taiwan.

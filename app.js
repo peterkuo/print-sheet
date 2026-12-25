@@ -3,6 +3,10 @@
 
   const PREFS_KEY = 'print-sheet:prefs:v1';
   const LANG_KEY = 'print-sheet:lang:v1';
+  const SCHEMA_VERSION = 1;
+  const PUBLIC_URL = 'https://peterkuo.github.io/print-sheet/';
+  const TOAST_MS = 1800;
+  const UNDO_TOAST_MS = 4500;
 
   const TEMPLATES = [
     {
@@ -79,8 +83,10 @@
     watermarkCustom: false,
     bwEnabled: false,
     photos: {},
+    lastCleared: null,
     activeSlotId: null,
-    toastTimer: null
+    toastTimer: null,
+    toastAction: null
   };
 
   const els = {
@@ -102,13 +108,49 @@
     btnClear: document.getElementById('btn-clear'),
     fileInput: document.getElementById('file-input'),
     toast: document.getElementById('toast'),
+    toastText: document.getElementById('toast-text'),
+    toastActionBtn: document.getElementById('toast-action-btn'),
     printOnlyImg: document.getElementById('print-only-img'),
     helpBtn: document.getElementById('help-btn'),
     helpModal: document.getElementById('help-modal'),
     helpCloseBtn: document.getElementById('help-close-btn'),
+    helpShareBtn: document.getElementById('help-share-btn'),
+    shareFallback: document.getElementById('share-fallback'),
+    shareFallbackInput: document.getElementById('share-fallback-input'),
+    offlineLink: document.getElementById('offline'),
     langSelect: document.getElementById('language-select'),
-    otherAppsLink: document.getElementById('other-apps-link')
+    otherAppsLink: document.getElementById('other-apps-link'),
+    errorBanner: document.getElementById('error-banner'),
+    errorResetBtn: document.getElementById('error-reset-btn'),
+    errorReloadBtn: document.getElementById('error-reload-btn'),
+    errorDismissBtn: document.getElementById('error-dismiss-btn')
   };
+
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function t(key) {
     const dict = messages[state.lang] || messages.en;
@@ -119,29 +161,44 @@
     return TEMPLATES.find((tpl) => tpl.id === state.templateId) || TEMPLATES[0];
   }
 
-  function loadPrefs() {
+  function parseStoredPrefs(raw) {
+    if (!raw || typeof raw !== 'string') return null;
     try {
-      state.manualLang = localStorage.getItem(LANG_KEY) || '';
-      const raw = localStorage.getItem(PREFS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          if (TEMPLATES.some((tpl) => tpl.id === parsed.templateId)) {
-            state.templateId = parsed.templateId;
-          }
-          if (typeof parsed.watermarkEnabled === 'boolean') {
-            state.watermarkEnabled = parsed.watermarkEnabled;
-          }
-          if (typeof parsed.watermarkText === 'string' && parsed.watermarkText.trim()) {
-            state.watermarkText = parsed.watermarkText.slice(0, 28);
-            state.watermarkCustom = Boolean(parsed.watermarkCustom);
-          }
-          if (typeof parsed.bwEnabled === 'boolean') {
-            state.bwEnabled = parsed.bwEnabled;
-          }
-        }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      // Accept legacy v001 payloads (no schemaVersion) and current schemaVersion === 1.
+      const ver = parsed.schemaVersion === undefined ? 1 : parsed.schemaVersion;
+      if (ver !== SCHEMA_VERSION) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function loadPrefs() {
+    const storedLang = safeStorageGet(LANG_KEY) || '';
+    state.manualLang = typeof storedLang === 'string' ? storedLang : '';
+
+    const raw = safeStorageGet(PREFS_KEY);
+    const parsed = parseStoredPrefs(raw);
+    if (parsed) {
+      if (TEMPLATES.some((tpl) => tpl.id === parsed.templateId)) {
+        state.templateId = parsed.templateId;
       }
-    } catch (_) {}
+      if (typeof parsed.watermarkEnabled === 'boolean') {
+        state.watermarkEnabled = parsed.watermarkEnabled;
+      }
+      if (typeof parsed.watermarkText === 'string' && parsed.watermarkText.trim()) {
+        state.watermarkText = parsed.watermarkText.slice(0, 28);
+        state.watermarkCustom = Boolean(parsed.watermarkCustom);
+      }
+      if (typeof parsed.bwEnabled === 'boolean') {
+        state.bwEnabled = parsed.bwEnabled;
+      }
+    } else if (raw) {
+      // Corrupted JSON or unknown schema: gracefully clear bad prefs instead of crashing.
+      safeStorageRemove(PREFS_KEY);
+    }
 
     state.lang = resolveLocale(state.manualLang);
     if (!state.watermarkCustom || !state.watermarkText) {
@@ -151,16 +208,15 @@
 
   function savePrefs() {
     try {
-      localStorage.setItem(
-        PREFS_KEY,
-        JSON.stringify({
-          templateId: state.templateId,
-          watermarkEnabled: state.watermarkEnabled,
-          watermarkText: state.watermarkText,
-          watermarkCustom: state.watermarkCustom,
-          bwEnabled: state.bwEnabled
-        })
-      );
+      const payload = JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        templateId: state.templateId,
+        watermarkEnabled: state.watermarkEnabled,
+        watermarkText: state.watermarkText,
+        watermarkCustom: state.watermarkCustom,
+        bwEnabled: state.bwEnabled
+      });
+      safeStorageSet(PREFS_KEY, payload);
     } catch (_) {}
   }
 
@@ -187,6 +243,10 @@
 
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) descMeta.setAttribute('content', t('description'));
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', t('appName'));
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', t('description'));
     const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (appleTitle) appleTitle.setAttribute('content', t('appName'));
     const appNameMeta = document.querySelector('meta[name="application-name"]');
@@ -199,6 +259,7 @@
 
     els.helpBtn.setAttribute('aria-label', t('helpLabel'));
     els.helpCloseBtn.setAttribute('aria-label', t('closeLabel'));
+    if (els.errorDismissBtn) els.errorDismissBtn.setAttribute('aria-label', t('closeLabel'));
     els.watermarkInput.placeholder = t('watermarkPlaceholder');
     if (els.otherAppsLink) {
       els.otherAppsLink.setAttribute('aria-label', t('otherAppsAria'));
@@ -218,13 +279,39 @@
     populateLanguageSelect();
   }
 
-  function showToast(msg) {
+  function hideToast() {
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    state.toastAction = null;
+    els.toast.classList.remove('is-visible');
+    if (els.toastActionBtn) els.toastActionBtn.hidden = true;
+  }
+
+  function showToast(msg, options) {
     if (state.toastTimer) clearTimeout(state.toastTimer);
-    els.toast.textContent = msg;
-    els.toast.hidden = false;
+    const opts = options || {};
+    const duration = typeof opts.duration === 'number' ? opts.duration : TOAST_MS;
+    if (els.toastText) els.toastText.textContent = msg;
+    else els.toast.textContent = msg;
+
+    if (els.toastActionBtn) {
+      if (opts.actionLabel && typeof opts.onAction === 'function') {
+        els.toastActionBtn.textContent = opts.actionLabel;
+        els.toastActionBtn.hidden = false;
+        state.toastAction = opts.onAction;
+      } else {
+        els.toastActionBtn.hidden = true;
+        state.toastAction = null;
+      }
+    }
+
+    els.toast.classList.add('is-visible');
     state.toastTimer = setTimeout(() => {
-      els.toast.hidden = true;
-    }, 2600);
+      hideToast();
+      if (typeof opts.onExpire === 'function') opts.onExpire();
+    }, duration);
   }
 
   function hasAnyPhotoInCurrentTemplate() {
@@ -513,6 +600,7 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        state.lastCleared = null;
         state.photos[slotId] = {
           img,
           rotate: 0,
@@ -631,14 +719,91 @@
 
   function handleClear() {
     const tpl = getCurrentTemplate();
+    const snapshot = {};
+    let count = 0;
     for (const slot of tpl.slots) {
-      delete state.photos[slot.id];
+      if (state.photos[slot.id]) {
+        snapshot[slot.id] = state.photos[slot.id];
+        delete state.photos[slot.id];
+        count += 1;
+      }
     }
+    if (!count) return;
+    state.lastCleared = snapshot;
     renderAll();
-    showToast(t('toastCleared'));
+    showToast(t('toastCleared'), {
+      duration: UNDO_TOAST_MS,
+      actionLabel: t('toastUndo'),
+      onAction: () => {
+        if (!state.lastCleared) return;
+        Object.assign(state.photos, state.lastCleared);
+        state.lastCleared = null;
+        renderAll();
+        showToast(t('toastRestored'));
+      },
+      onExpire: () => {
+        state.lastCleared = null;
+      }
+    });
+  }
+
+  function legacyCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function handleShare() {
+    if (els.shareFallback) els.shareFallback.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t('appName'),
+          text: t('shareText'),
+          url: PUBLIC_URL
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(PUBLIC_URL);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      copied = legacyCopyText(PUBLIC_URL);
+    }
+
+    if (copied) {
+      showToast(t('toastLinkCopied'));
+    } else if (els.shareFallback && els.shareFallbackInput) {
+      els.shareFallbackInput.value = PUBLIC_URL;
+      els.shareFallback.hidden = false;
+      els.shareFallbackInput.focus();
+      els.shareFallbackInput.select();
+    }
   }
 
   function openHelp() {
+    if (els.shareFallback) els.shareFallback.hidden = true;
     els.helpModal.hidden = false;
     els.helpCloseBtn.focus();
   }
@@ -646,6 +811,37 @@
   function closeHelp() {
     els.helpModal.hidden = true;
     els.helpBtn.focus();
+  }
+
+  function showErrorBanner() {
+    if (!els.errorBanner) return;
+    els.errorBanner.hidden = false;
+  }
+
+  function setupGlobalErrorHandlers() {
+    if (els.errorResetBtn) {
+      els.errorResetBtn.addEventListener('click', () => {
+        safeStorageRemove(PREFS_KEY);
+        safeStorageRemove(LANG_KEY);
+        location.reload();
+      });
+    }
+    if (els.errorReloadBtn) {
+      els.errorReloadBtn.addEventListener('click', () => location.reload());
+    }
+    if (els.errorDismissBtn) {
+      els.errorDismissBtn.addEventListener('click', () => {
+        if (els.errorBanner) els.errorBanner.hidden = true;
+      });
+    }
+    window.addEventListener('error', (event) => {
+      if (event && event.message && /ResizeObserver loop/i.test(event.message)) return;
+      if (event && event.target && event.target !== window) return;
+      showErrorBanner();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      showErrorBanner();
+    });
   }
 
   function renderAll() {
@@ -696,9 +892,9 @@
 
     els.langSelect.addEventListener('change', () => {
       state.manualLang = els.langSelect.value;
+      if (state.manualLang) safeStorageSet(LANG_KEY, state.manualLang);
+      else safeStorageRemove(LANG_KEY);
       try {
-        if (state.manualLang) localStorage.setItem(LANG_KEY, state.manualLang);
-        else localStorage.removeItem(LANG_KEY);
         if (location.protocol !== 'file:' && history.replaceState) {
           const u = new URL(location.href);
           if (u.searchParams.has('lang')) {
@@ -719,6 +915,17 @@
     els.btnPrint.addEventListener('click', handlePrint);
     els.btnClear.addEventListener('click', handleClear);
 
+    if (els.toastActionBtn) {
+      els.toastActionBtn.addEventListener('click', () => {
+        const fn = state.toastAction;
+        if (typeof fn === 'function') fn();
+      });
+    }
+
+    if (els.helpShareBtn) {
+      els.helpShareBtn.addEventListener('click', handleShare);
+    }
+
     els.helpBtn.addEventListener('click', openHelp);
     els.helpCloseBtn.addEventListener('click', closeHelp);
     els.helpModal.addEventListener('click', (e) => {
@@ -727,13 +934,30 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !els.helpModal.hidden) {
         closeHelp();
+        return;
+      }
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const typing = target && (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      );
+      if (!typing && e.key === '?' && els.helpModal.hidden) {
+        e.preventDefault();
+        openHelp();
       }
     });
   }
 
   function init() {
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    setupGlobalErrorHandlers();
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v002';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
+    if (els.offlineLink) {
+      els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);
+    }
     loadPrefs();
     bindEvents();
     renderAll();

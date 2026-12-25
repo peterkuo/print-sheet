@@ -1,0 +1,132 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml'
+};
+
+const allowedExact = new Set([
+  'index.html', 'style.css', 'version.js', 'locales.js', 'pdf-writer.js',
+  'app.js', 'site.js', 'download.js', 'sw.js', 'manifest.webmanifest',
+  'offline.html', 'LICENSE', 'sitemap.xml', 'history/index.json',
+  'icons/icon.svg', 'icons/app-180.png', 'icons/app-192.png', 'icons/app-512.png'
+]);
+
+function isAllowedFile(rel) {
+  return allowedExact.has(rel) || /^history\/v\d{3,}\.html$/.test(rel);
+}
+
+async function checkRemoteUrl(baseUrl) {
+  const expected = readFileSync(new URL('../version.js', import.meta.url), 'utf8').match(/RELEASE\s*=\s*'([^']+)'/)?.[1] || '';
+  const target = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+  const [home, ver, offline] = await Promise.all([
+    fetch(target),
+    fetch(target + 'version.js'),
+    fetch(target + 'offline.html')
+  ]);
+  const issues = [];
+  if (!home.ok) issues.push(`index HTTP ${home.status}`);
+  if (!ver.ok) issues.push(`version.js HTTP ${ver.status}`);
+  if (!offline.ok) issues.push(`offline.html HTTP ${offline.status}`);
+  const verText = ver.ok ? await ver.text() : '';
+  if (expected && !verText.includes(expected)) issues.push(`version mismatch: expected ${expected}`);
+  if (issues.length) {
+    console.error('FAIL pages-smoke:', issues.join('; '));
+    process.exit(1);
+  }
+  console.log(`PASS pages-smoke: ${target} (${expected || 'ok'}, index/version/offline 200)`);
+}
+
+async function runBrowserSmoke() {
+  let playwright;
+  try {
+    playwright = await import('playwright');
+  } catch {
+    console.error('FAIL smoke: playwright not installed. Run inside GitHub Actions or install playwright.');
+    process.exit(1);
+  }
+
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    const file = path === '/' ? 'index.html' : path.slice(1);
+    if (isAllowedFile(file)) {
+      const full = new URL('../' + file, import.meta.url);
+      if (existsSync(full)) {
+        try {
+          const data = await readFile(full);
+          res.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain; charset=utf-8' });
+          res.end(data);
+          return;
+        } catch { /* fallthrough 404 */ }
+      }
+    }
+    res.writeHead(404).end();
+  });
+
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const url = `http://127.0.0.1:${port}/?lang=zh-TW`;
+  const browser = await playwright.chromium.launch();
+  const failures = [];
+  const viewports = [
+    { name: 'desktop', width: 1280, height: 800 },
+    { name: 'mobile', width: 390, height: 844 }
+  ];
+
+  try {
+    for (const vp of viewports) {
+      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+      page.on('console', msg => { if (msg.type() === 'error') failures.push(`[${vp.name}] console.error: ${msg.text()}`); });
+      page.on('pageerror', err => failures.push(`[${vp.name}] pageerror: ${err.message}`));
+      page.on('response', res => { if (res.status() >= 400) failures.push(`[${vp.name}] HTTP ${res.status()}: ${res.url()}`); });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      if (overflow) failures.push(`[${vp.name}] horizontal overflow detected`);
+
+      const pdfBtnVisible = await page.locator('#btn-export-pdf').isVisible();
+      if (!pdfBtnVisible) failures.push(`[${vp.name}] primary PDF button not visible`);
+
+      // Help modal & R053 share button + Esc close
+      await page.keyboard.press('Shift+/');
+      await page.waitForSelector('#help-modal:not([hidden])', { timeout: 2000 });
+      const shareVisible = await page.locator('#help-share-btn').isVisible();
+      if (!shareVisible) failures.push(`[${vp.name}] R053 share button not visible in help modal`);
+      await page.keyboard.press('Escape');
+      const modalClosed = await page.locator('#help-modal').isHidden();
+      if (!modalClosed) failures.push(`[${vp.name}] help modal did not close on Escape`);
+
+      // Corrupted localStorage resilience check
+      await page.evaluate(() => localStorage.setItem('print-sheet:prefs:v1', '{broken-json'));
+      await page.reload({ waitUntil: 'networkidle' });
+      const recovered = await page.evaluate(() => document.getElementById('error-banner')?.hidden === true);
+      if (!recovered) failures.push(`[${vp.name}] corrupted localStorage triggered error banner`);
+
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  if (failures.length) {
+    console.error(`FAIL smoke (${failures.length} issues):\n` + failures.join('\n'));
+    process.exit(1);
+  }
+  console.log('PASS smoke: desktop(1280x800) + mobile(390x844), 0 console/pageerror, 0 HTTP>=400, 0 overflow, R053/Esc/corrupt-LS OK');
+}
+
+const urlFlag = process.argv.indexOf('--url');
+if (urlFlag !== -1 && process.argv[urlFlag + 1]) {
+  await checkRemoteUrl(process.argv[urlFlag + 1]);
+} else {
+  await runBrowserSmoke();
+}

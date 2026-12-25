@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f3f0e8">
   <meta name="description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Print Sheet">
+  <meta property="og:description" content="Zero-upload, offline 1:1 A4 &amp; 4x6 layout sheet for ID cards, receipts, and passport photos. Add a watermark and export print-ready PDF locally.">
+  <meta property="og:url" content="https://peterkuo.github.io/print-sheet/">
+  <meta property="og:image" content="https://peterkuo.github.io/print-sheet/icons/app-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Print Sheet">
@@ -14,22 +19,30 @@
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --desk-bg: #f3f0e8;
-  --desk-grid: rgba(139, 115, 85, 0.06);
+  /* Shared webapp-kit design tokens */
+  --bg: #f3f0e8;
   --surface: #fbfaf6;
-  --paper-bg: #ffffff;
   --ink: #2c2925;
-  --ink-muted: #6f6a61;
-  --ink-faint: #9b958a;
-  --border: #dcd6ca;
-  --border-strong: #c4bba9;
   --accent: #3d3832;
+  --line: #dcd6ca;
+  --radius: 12px;
+  --tap-min: 44px;
+
+  /* Print Sheet palette aliases & craft tokens */
+  --desk-bg: var(--bg);
+  --desk-grid: rgba(139, 115, 85, 0.06);
+  --paper-bg: #ffffff;
+  --ink-muted: #5c574e;
+  --ink-faint: #6c665c;
+  --border: var(--line);
+  --border-strong: #c4bba9;
   --accent-hover: #26231f;
   --accent-soft: #eae5da;
   --danger: #9e3f35;
   --shadow-paper: 0 10px 28px rgba(44, 41, 37, 0.10), 0 2px 6px rgba(44, 41, 37, 0.06);
+  --shadow-panel: 0 2px 10px rgba(44, 41, 37, 0.04);
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: var(--radius);
   --radius-pill: 999px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -139,23 +152,25 @@ body {
 }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .icon-btn:hover {
   background: #ffffff;
+  border-color: var(--border-strong);
 }
 
 .icon-btn:active {
@@ -168,7 +183,18 @@ body {
 .text-btn:focus-visible,
 .chip-btn:focus-visible,
 .slot-action-btn:focus-visible,
-.other-apps-link:focus-visible {
+.sheet-slot:focus-visible,
+.other-apps-link:focus-visible,
+.secondary-pill-btn:focus-visible,
+.share-btn:focus-visible,
+.lang-select:focus-visible,
+.watermark-input:focus-visible,
+.license-row a:focus-visible,
+.versions-details summary:focus-visible,
+.past-versions-list a:focus-visible,
+.toast-action-btn:focus-visible,
+.error-banner-btn:focus-visible,
+.error-banner-dismiss:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -198,9 +224,16 @@ body {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 0;
+  padding: 2px 4px;
   scrollbar-width: none;
-  justify-content: center;
+  justify-content: flex-start;
+  -webkit-overflow-scrolling: touch;
+}
+
+@supports (justify-content: safe center) {
+  .template-bar {
+    justify-content: safe center;
+  }
 }
 
 .template-bar::-webkit-scrollbar {
@@ -209,21 +242,30 @@ body {
 
 .template-btn {
   flex-shrink: 0;
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.86);
   color: var(--ink-muted);
   border-radius: var(--radius-pill);
-  padding: 7px 12px;
-  font-size: 0.84rem;
+  padding: 8px 14px;
+  font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   white-space: nowrap;
 }
 
 .template-btn:hover {
   background: #ffffff;
   color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.template-btn:active {
+  transform: scale(0.98);
 }
 
 .template-btn[aria-selected="true"] {
@@ -288,7 +330,8 @@ body {
   text-align: center;
   font-size: 0.6rem;
   letter-spacing: 0.05em;
-  color: rgba(155, 149, 138, 0.72);
+  color: var(--ink-faint);
+  opacity: 0.9;
   pointer-events: none;
 }
 
@@ -367,21 +410,22 @@ body {
 
 .slot-tools {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 5px;
+  right: 5px;
   display: flex;
-  gap: 4px;
+  gap: 8px;
   z-index: 3;
 }
 
 .slot-action-btn {
-  width: 26px;
-  height: 26px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: none;
-  background: rgba(44, 41, 37, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(44, 41, 37, 0.82);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -389,6 +433,13 @@ body {
   cursor: pointer;
   padding: 0;
   transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+/* Expand touch target slightly without covering tiny 390px ID card previews */
+.slot-action-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .slot-action-btn:hover {
@@ -414,6 +465,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -445,7 +497,7 @@ body {
   font-size: 0.88rem;
   color: var(--ink);
   padding: 4px 2px;
-  min-height: 36px;
+  min-height: var(--tap-min);
 }
 
 .switch-chip input {
@@ -504,7 +556,7 @@ body {
 
 .watermark-input {
   width: 100%;
-  height: 40px;
+  min-height: var(--tap-min);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 0 12px;
@@ -525,18 +577,21 @@ body {
 }
 
 .chip-btn {
+  min-height: 38px;
   border: 1px solid var(--border);
   background: #ffffff;
   color: var(--ink-muted);
   border-radius: var(--radius-pill);
-  padding: 5px 10px;
-  font-size: 0.78rem;
+  padding: 6px 12px;
+  font-size: 0.8rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .chip-btn:hover {
   background: var(--accent-soft);
   color: var(--ink);
+  border-color: var(--border-strong);
 }
 
 .primary-btn {
@@ -570,19 +625,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
-  min-height: 32px;
+  gap: 6px;
+  margin-top: 4px;
+  min-height: var(--tap-min);
 }
 
 .text-btn {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
   border: none;
   background: transparent;
   color: var(--ink-muted);
-  font-size: 0.84rem;
-  padding: 6px 8px;
-  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .text-btn:hover:not(:disabled) {
@@ -604,25 +666,126 @@ body {
   font-size: 0.8rem;
 }
 
-/* Toast */
+/* Toast (fixed overlay, zero layout shift, smooth fade) */
 .toast {
   position: fixed;
   left: 50%;
   bottom: calc(var(--safe-bottom) + 22px);
-  transform: translateX(-50%);
-  background: rgba(44, 41, 37, 0.92);
+  transform: translate(-50%, 8px);
+  background: rgba(44, 41, 37, 0.94);
   color: #ffffff;
-  padding: 10px 16px;
+  padding: 10px 18px;
   border-radius: var(--radius-pill);
   font-size: 0.86rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  z-index: 60;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+  z-index: 120;
   max-width: calc(100vw - 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.toast-text {
   text-align: center;
 }
 
-.toast[hidden] {
+.toast-action-btn {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  min-height: 32px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toast-action-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.toast-action-btn[hidden] {
   display: none;
+}
+
+/* Global error recovery banner (hidden until unexpected runtime error) */
+.error-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--safe-bottom) + 16px);
+  margin: 0 auto;
+  max-width: 560px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(44, 41, 37, 0.18);
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.error-banner-msg {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.error-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.error-banner-btn {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.error-banner-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.error-banner-dismiss {
+  margin-inline-start: auto;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
 }
 
 /* Help Modal */
@@ -651,6 +814,18 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: modal-in 0.18s ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modal-header {
@@ -690,6 +865,61 @@ body {
   text-align: center;
 }
 
+.share-row {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-btn {
+  width: 100%;
+  min-height: var(--tap-min);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.share-btn:hover {
+  background: var(--accent-hover);
+}
+
+.share-btn:active {
+  transform: scale(0.99);
+}
+
+.share-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.share-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.share-fallback[hidden] {
+  display: none;
+}
+
+.share-fallback-input {
+  font-size: 0.82rem;
+  direction: ltr;
+}
+
 .lang-row {
   display: flex;
   align-items: center;
@@ -703,14 +933,23 @@ body {
 }
 
 .lang-select {
-  height: 36px;
+  min-height: var(--tap-min);
+  min-width: max(112px, 7.4rem);
+  white-space: nowrap;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: #ffffff;
   color: var(--ink);
-  padding: 0 10px;
+  padding: 0 12px;
   font-size: 0.88rem;
   max-width: 65%;
+}
+
+.shortcut-hint {
+  padding: 6px 10px;
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .help-section {
@@ -727,18 +966,59 @@ body {
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  padding: 8px 14px;
+  min-height: var(--tap-min);
+  padding: 8px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: #ffffff;
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .secondary-pill-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.versions-details {
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+
+.versions-details summary {
+  cursor: pointer;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.past-versions-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.past-versions-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.past-versions-list a:hover {
   background: var(--accent-soft);
 }
 
@@ -765,13 +1045,17 @@ body {
 }
 
 .other-apps-link {
-  display: inline-block;
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
   color: var(--ink);
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
 }
 
 .other-apps-link:hover {
@@ -887,6 +1171,15 @@ body {
     height: auto;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -894,7 +1187,7 @@ body {
     <header class="top-bar">
       <div class="brand-group">
         <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
-        <span class="version-badge" dir="ltr" id="version-badge">v001 <span class="author-tag">by TaiOne</span></span>
+        <span class="version-badge" dir="ltr" id="version-badge">v002 <span class="author-tag">by TaiOne</span></span>
       </div>
       <div class="top-actions">
         <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
@@ -963,7 +1256,19 @@ body {
       </aside>
     </main>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="error-banner" id="error-banner" role="alert" hidden>
+      <span class="error-banner-msg" id="error-banner-msg" data-text="errorBannerMsg">Something went wrong.</span>
+      <div class="error-banner-actions">
+        <button type="button" class="error-banner-btn" id="error-reset-btn" data-text="errorResetBtn">Reset settings &amp; reload</button>
+        <button type="button" class="error-banner-btn is-primary" id="error-reload-btn" data-text="errorReloadBtn">Reload</button>
+        <button type="button" class="error-banner-dismiss" id="error-dismiss-btn" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span class="toast-text" id="toast-text"></span>
+      <button type="button" class="toast-action-btn" id="toast-action-btn" hidden></button>
+    </div>
     <input type="file" id="file-input" accept="image/*" hidden>
   </div>
 
@@ -980,6 +1285,17 @@ body {
         <button type="button" class="icon-btn close-btn" id="help-close-btn" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
+        <div class="share-row">
+          <button type="button" class="share-btn" id="help-share-btn">
+            <span class="share-icon" aria-hidden="true">↗</span>
+            <span data-text="shareBtn">Share this tool</span>
+          </button>
+          <div class="share-fallback" id="share-fallback" hidden>
+            <label for="share-fallback-input" class="help-subtext" data-text="shareFallbackHint">Copy this link manually:</label>
+            <input type="text" id="share-fallback-input" class="watermark-input share-fallback-input" readonly value="https://peterkuo.github.io/print-sheet/">
+          </div>
+        </div>
+
         <div class="lang-row">
           <label for="language-select" data-text="languageLabel">Language</label>
           <select id="language-select" class="lang-select" aria-label="Language"></select>
@@ -990,6 +1306,7 @@ body {
         <p id="help-p3"></p>
         <p id="help-p4"></p>
         <p id="help-p5"></p>
+        <p class="help-subtext shortcut-hint" id="shortcut-hint" data-text="shortcutHint">Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy</p>
 
         <div class="help-section">
         <p data-text="fixedVersion"></p>
@@ -1023,7 +1340,7 @@ SOFTWARE.</pre></details> · TaiOne</p>
     </div>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1108,7 +1425,19 @@ const messages = {
     offlineHint: 'Save a standalone HTML copy (Ctrl+S / ⌘S) that works without internet.',
     fixedVersion: 'This standalone offline file stays on its saved version.',
     otherApps: "View TaiOne's other web apps ↗",
-    otherAppsAria: "View TaiOne's other web apps (opens in new tab)"
+    otherAppsAria: "View TaiOne's other web apps (opens in new tab)",
+    shareBtn: 'Share this tool',
+    shareText: 'Zero-upload, offline 1:1 A4 & 4×6 layout sheet for ID cards, receipts, and passport photos.',
+    toastLinkCopied: 'Link copied.',
+    shareFallbackHint: 'Copy this link manually:',
+    toastUndo: 'Undo',
+    toastRestored: 'Photos restored.',
+    errorBannerMsg: 'Something went wrong.',
+    errorResetBtn: 'Reset settings & reload',
+    errorReloadBtn: 'Reload',
+    pastVersions: 'Previous versions',
+    pastVersionsEmpty: 'No archived versions yet.',
+    shortcutHint: 'Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy'
   },
   'zh-TW': {
     appName: '影印台紙',
@@ -1168,7 +1497,19 @@ const messages = {
     offlineHint: '可按 Ctrl+S / ⌘S 或點此保存獨立單檔，斷網也能直接使用。',
     fixedVersion: '此為單檔離線副本，固定保留下載當時的版本。',
     otherApps: '查看 TaiOne 的其他應用程式 ↗',
-    otherAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）'
+    otherAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）',
+    shareBtn: '分享這個工具',
+    shareText: '本機零上傳！證件與收據 1:1 排進 A4／4×6，一鍵加浮水印出超商可印 PDF。',
+    toastLinkCopied: '已複製網址。',
+    shareFallbackHint: '無法自動複製，請手動選取網址：',
+    toastUndo: '復原',
+    toastRestored: '已復原照片。',
+    errorBannerMsg: '發生未預期錯誤。',
+    errorResetBtn: '重設設定並重新載入',
+    errorReloadBtn: '重新載入',
+    pastVersions: '歷史版本',
+    pastVersionsEmpty: '尚無歷史版本。',
+    shortcutHint: '快捷鍵：? 說明 · Esc 關閉 · Ctrl/⌘+S 下載離線單檔'
   },
   'zh-CN': {
     appName: '复印台纸',
@@ -1228,7 +1569,19 @@ const messages = {
     offlineHint: '可按 Ctrl+S / ⌘S 或点此保存独立单文件，断网也可直接使用。',
     fixedVersion: '此为单文件离线副本，固定保留下载时的版本。',
     otherApps: '查看 TaiOne 的其他应用 ↗',
-    otherAppsAria: '查看 TaiOne 的其他应用（新标签页打开）'
+    otherAppsAria: '查看 TaiOne 的其他应用（新标签页打开）',
+    shareBtn: '分享这个工具',
+    shareText: '本地零上传！证件与收据 1:1 排入 A4／4×6，一键加水印导出可打印 PDF。',
+    toastLinkCopied: '已复制网址。',
+    shareFallbackHint: '无法自动复制，请手动选择网址：',
+    toastUndo: '撤销',
+    toastRestored: '已恢复照片。',
+    errorBannerMsg: '发生意外错误。',
+    errorResetBtn: '重置设置并重新加载',
+    errorReloadBtn: '重新加载',
+    pastVersions: '历史版本',
+    pastVersionsEmpty: '暂无历史版本。',
+    shortcutHint: '快捷键：? 帮助 · Esc 关闭 · Ctrl/⌘+S 下载离线单文件'
   },
   ja: {
     appName: '印刷レイアウト紙',
@@ -1288,7 +1641,19 @@ const messages = {
     offlineHint: 'Ctrl+S / ⌘S でネット不要の単一ファイルを保存できます。',
     fixedVersion: 'このオフライン版は保存時のバージョンで固定されます。',
     otherApps: 'TaiOne の他のアプリを見る ↗',
-    otherAppsAria: 'TaiOne の他のアプリを見る（新しいタブで開く）'
+    otherAppsAria: 'TaiOne の他のアプリを見る（新しいタブで開く）',
+    shareBtn: 'このツールを共有',
+    shareText: 'アップロード不要・オフライン対応の 1:1 A4／4×6 印刷レイアウト紙。',
+    toastLinkCopied: 'リンクをコピーしました。',
+    shareFallbackHint: 'このリンクを手動でコピーしてください：',
+    toastUndo: '元に戻す',
+    toastRestored: '写真を復元しました。',
+    errorBannerMsg: 'エラーが発生しました。',
+    errorResetBtn: '設定をリセットして再読み込み',
+    errorReloadBtn: '再読み込み',
+    pastVersions: '過去のバージョン',
+    pastVersionsEmpty: 'まだアーカイブはありません。',
+    shortcutHint: 'ショートカット：? ヘルプ · Esc 閉じる · Ctrl/⌘+S オフライン保存'
   },
   ko: {
     appName: '인쇄 배치지',
@@ -1348,7 +1713,19 @@ const messages = {
     offlineHint: 'Ctrl+S / ⌘S로 인터넷 없이 쓰는 단일 파일을 저장할 수 있습니다.',
     fixedVersion: '이 오프라인 파일은 저장된 버전을 유지합니다.',
     otherApps: 'TaiOne의 다른 웹 앱 보기 ↗',
-    otherAppsAria: 'TaiOne의 다른 웹 앱 보기 (새 탭에서 열기)'
+    otherAppsAria: 'TaiOne의 다른 웹 앱 보기 (새 탭에서 열기)',
+    shareBtn: '이 도구 공유',
+    shareText: '업로드 없는 오프라인 1:1 A4·4×6 신분증·영수증·증명사진 배치 도구.',
+    toastLinkCopied: '링크가 복사되었습니다.',
+    shareFallbackHint: '이 링크를 직접 복사하세요:',
+    toastUndo: '실행 취소',
+    toastRestored: '사진이 복원되었습니다.',
+    errorBannerMsg: '오류가 발생했습니다.',
+    errorResetBtn: '설정 초기화 후 새로고침',
+    errorReloadBtn: '새로고침',
+    pastVersions: '이전 버전',
+    pastVersionsEmpty: '보관된 버전이 없습니다.',
+    shortcutHint: '단축키: ? 도움말 · Esc 닫기 · Ctrl/⌘+S 오프라인 저장'
   },
   es: {
     appName: 'Hoja de Impresión',
@@ -1408,7 +1785,19 @@ const messages = {
     offlineHint: 'Guarda una copia independiente (Ctrl+S / ⌘S) para usar sin internet.',
     fixedVersion: 'Este archivo sin conexión mantiene su versión guardada.',
     otherApps: 'Ver otras apps de TaiOne ↗',
-    otherAppsAria: 'Ver otras apps de TaiOne (abre en nueva pestaña)'
+    otherAppsAria: 'Ver otras apps de TaiOne (abre en nueva pestaña)',
+    shareBtn: 'Compartir esta herramienta',
+    shareText: 'Hoja A4 y 4×6 a escala 1:1 sin subidas y sin conexión para documentos y recibos.',
+    toastLinkCopied: 'Enlace copiado.',
+    shareFallbackHint: 'Copia este enlace manualmente:',
+    toastUndo: 'Deshacer',
+    toastRestored: 'Fotos restauradas.',
+    errorBannerMsg: 'Algo salió mal.',
+    errorResetBtn: 'Restablecer ajustes y recargar',
+    errorReloadBtn: 'Recargar',
+    pastVersions: 'Versiones anteriores',
+    pastVersionsEmpty: 'Aún no hay versiones archivadas.',
+    shortcutHint: 'Atajos: ? Ayuda · Esc Cerrar · Ctrl/⌘+S Guardar copia offline'
   },
   pt: {
     appName: 'Folha de Impressão',
@@ -1468,7 +1857,19 @@ const messages = {
     offlineHint: 'Salve uma cópia independente (Ctrl+S / ⌘S) para uso sem internet.',
     fixedVersion: 'Este arquivo offline mantém a versão salva.',
     otherApps: 'Ver outros apps de TaiOne ↗',
-    otherAppsAria: 'Ver outros apps de TaiOne (abre em nova aba)'
+    otherAppsAria: 'Ver outros apps de TaiOne (abre em nova aba)',
+    shareBtn: 'Compartilhar esta ferramenta',
+    shareText: 'Folha A4 e 4×6 em escala 1:1 offline e sem envio para documentos e recibos.',
+    toastLinkCopied: 'Link copiado.',
+    shareFallbackHint: 'Copie este link manualmente:',
+    toastUndo: 'Desfazer',
+    toastRestored: 'Fotos restauradas.',
+    errorBannerMsg: 'Algo deu errado.',
+    errorResetBtn: 'Redefinir ajustes e recarregar',
+    errorReloadBtn: 'Recarregar',
+    pastVersions: 'Versões anteriores',
+    pastVersionsEmpty: 'Ainda não há versões arquivadas.',
+    shortcutHint: 'Atalhos: ? Ajuda · Esc Fechar · Ctrl/⌘+S Salvar cópia offline'
   },
   fr: {
     appName: 'Feuille d’impression',
@@ -1528,7 +1929,19 @@ const messages = {
     offlineHint: 'Enregistrez une copie autonome (Ctrl+S / ⌘S) utilisable sans internet.',
     fixedVersion: 'Ce fichier hors ligne conserve sa version enregistrée.',
     otherApps: 'Voir les autres apps de TaiOne ↗',
-    otherAppsAria: 'Voir les autres apps de TaiOne (nouvel onglet)'
+    otherAppsAria: 'Voir les autres apps de TaiOne (nouvel onglet)',
+    shareBtn: 'Partager cet outil',
+    shareText: 'Mise en page A4 et 4×6 à l’échelle 1:1 hors ligne et sans envoi pour documents et reçus.',
+    toastLinkCopied: 'Lien copié.',
+    shareFallbackHint: 'Copiez ce lien manuellement :',
+    toastUndo: 'Annuler',
+    toastRestored: 'Photos restaurées.',
+    errorBannerMsg: 'Une erreur est survenue.',
+    errorResetBtn: 'Réinitialiser et recharger',
+    errorReloadBtn: 'Recharger',
+    pastVersions: 'Versions précédentes',
+    pastVersionsEmpty: 'Aucune version archivée.',
+    shortcutHint: 'Raccourcis : ? Aide · Esc Fermer · Ctrl/⌘+S Enregistrer hors ligne'
   },
   de: {
     appName: 'Druckbogen',
@@ -1588,7 +2001,19 @@ const messages = {
     offlineHint: 'Mit Ctrl+S / ⌘S eine eigenständige Offline-Kopie speichern.',
     fixedVersion: 'Diese Offline-Datei bleibt auf der gespeicherten Version.',
     otherApps: 'Weitere Web-Apps von TaiOne ↗',
-    otherAppsAria: 'Weitere Web-Apps von TaiOne (neuer Tab)'
+    otherAppsAria: 'Weitere Web-Apps von TaiOne (neuer Tab)',
+    shareBtn: 'Dieses Tool teilen',
+    shareText: 'Offline A4- und 4×6-Druckbogen im Maßstab 1:1 ohne Upload für Ausweise und Belege.',
+    toastLinkCopied: 'Link kopiert.',
+    shareFallbackHint: 'Diesen Link manuell kopieren:',
+    toastUndo: 'Rückgängig',
+    toastRestored: 'Fotos wiederhergestellt.',
+    errorBannerMsg: 'Etwas ist schiefgelaufen.',
+    errorResetBtn: 'Einstellungen zurücksetzen & neu laden',
+    errorReloadBtn: 'Neu laden',
+    pastVersions: 'Frühere Versionen',
+    pastVersionsEmpty: 'Noch keine archivierten Versionen.',
+    shortcutHint: 'Tastenkürzel: ? Hilfe · Esc Schließen · Ctrl/⌘+S Offline speichern'
   },
   it: {
     appName: 'Foglio di Stampa',
@@ -1648,7 +2073,19 @@ const messages = {
     offlineHint: 'Salva una copia autonoma (Ctrl+S / ⌘S) utilizzabile senza rete.',
     fixedVersion: 'Questo file offline mantiene la versione salvata.',
     otherApps: 'Vedi altre app di TaiOne ↗',
-    otherAppsAria: 'Vedi altre app di TaiOne (nuova scheda)'
+    otherAppsAria: 'Vedi altre app di TaiOne (nuova scheda)',
+    shareBtn: 'Condividi questo strumento',
+    shareText: 'Foglio A4 e 4×6 in scala 1:1 offline e senza caricamento per documenti e ricevute.',
+    toastLinkCopied: 'Link copiato.',
+    shareFallbackHint: 'Copia questo link manualmente:',
+    toastUndo: 'Annulla',
+    toastRestored: 'Foto ripristinate.',
+    errorBannerMsg: 'Qualcosa è andato storto.',
+    errorResetBtn: 'Ripristina impostazioni e ricarica',
+    errorReloadBtn: 'Ricarica',
+    pastVersions: 'Versioni precedenti',
+    pastVersionsEmpty: 'Nessuna versione archiviata.',
+    shortcutHint: 'Scorciatoie: ? Aiuto · Esc Chiudi · Ctrl/⌘+S Salva offline'
   },
   ru: {
     appName: 'Лист для печати',
@@ -1708,7 +2145,19 @@ const messages = {
     offlineHint: 'Сохраните автономный файл (Ctrl+S / ⌘S) для работы без сети.',
     fixedVersion: 'Этот офлайн-файл сохраняет фиксированную версию.',
     otherApps: 'Другие веб-приложения TaiOne ↗',
-    otherAppsAria: 'Другие веб-приложения TaiOne (в новой вкладке)'
+    otherAppsAria: 'Другие веб-приложения TaiOne (в новой вкладке)',
+    shareBtn: 'Поделиться инструментом',
+    shareText: 'Офлайн-лист A4 и 4×6 в масштабе 1:1 без загрузки на сервер для документов и чеков.',
+    toastLinkCopied: 'Ссылка скопирована.',
+    shareFallbackHint: 'Скопируйте ссылку вручную:',
+    toastUndo: 'Отменить',
+    toastRestored: 'Фото восстановлены.',
+    errorBannerMsg: 'Произошла ошибка.',
+    errorResetBtn: 'Сбросить настройки и перезагрузить',
+    errorReloadBtn: 'Перезагрузить',
+    pastVersions: 'Предыдущие версии',
+    pastVersionsEmpty: 'Архивных версий пока нет.',
+    shortcutHint: 'Клавиши: ? Справка · Esc Закрыть · Ctrl/⌘+S Сохранить офлайн'
   },
   tr: {
     appName: 'Baskı Sayfası',
@@ -1768,7 +2217,19 @@ const messages = {
     offlineHint: 'İnternetsiz kullanım için Ctrl+S / ⌘S ile kaydedin.',
     fixedVersion: 'Bu çevrimdışı kopya kayıtlı sürümde kalır.',
     otherApps: 'TaiOne’ın diğer uygulamaları ↗',
-    otherAppsAria: 'TaiOne’ın diğer uygulamaları (yeni sekmede açılır)'
+    otherAppsAria: 'TaiOne’ın diğer uygulamaları (yeni sekmede açılır)',
+    shareBtn: 'Bu aracı paylaş',
+    shareText: 'Yükleme olmadan çevrimdışı 1:1 A4 ve 4×6 kimlik, fiş ve vesikalık düzeni.',
+    toastLinkCopied: 'Bağlantı kopyalandı.',
+    shareFallbackHint: 'Bu bağlantıyı elle kopyalayın:',
+    toastUndo: 'Geri al',
+    toastRestored: 'Fotoğraflar geri yüklendi.',
+    errorBannerMsg: 'Bir sorun oluştu.',
+    errorResetBtn: 'Ayarları sıfırla ve yenile',
+    errorReloadBtn: 'Yenile',
+    pastVersions: 'Önceki sürümler',
+    pastVersionsEmpty: 'Henüz arşivlenmiş sürüm yok.',
+    shortcutHint: 'Kısayollar: ? Yardım · Esc Kapat · Ctrl/⌘+S Çevrimdışı kaydet'
   },
   ar: {
     appName: 'ورقة الطباعة',
@@ -1828,7 +2289,19 @@ const messages = {
     offlineHint: 'احفظ نسخة مستقلة (Ctrl+S / ⌘S) تعمل بدون اتصال.',
     fixedVersion: 'تحتفظ هذه النسخة المستقلة بإصدارها المحفوظ.',
     otherApps: 'تطبيقات TaiOne الأخرى ↗',
-    otherAppsAria: 'تطبيقات TaiOne الأخرى (تفتح في تبويب جديد)'
+    otherAppsAria: 'تطبيقات TaiOne الأخرى (تفتح في تبويب جديد)',
+    shareBtn: 'مشاركة هذه الأداة',
+    shareText: 'تخطيط A4 و4×6 بمقياس حقيقي 1:1 دون رفع ودون إنترنت للهويات والإيصالات والصور.',
+    toastLinkCopied: 'تم نسخ الرابط.',
+    shareFallbackHint: 'انسخ هذا الرابط يدوياً:',
+    toastUndo: 'تراجع',
+    toastRestored: 'تمت استعادة الصور.',
+    errorBannerMsg: 'حدث خطأ غير متوقع.',
+    errorResetBtn: 'إعادة ضبط الإعدادات وإعادة التحميل',
+    errorReloadBtn: 'إعادة التحميل',
+    pastVersions: 'الإصدارات السابقة',
+    pastVersionsEmpty: 'لا توجد إصدارات مؤرشفة بعد.',
+    shortcutHint: 'الاختصارات: ? مساعدة · Esc إغلاق · Ctrl/⌘+S حفظ نسخة دون إنترنت'
   },
   hi: {
     appName: 'प्रिंट शीट',
@@ -1888,7 +2361,19 @@ const messages = {
     offlineHint: 'बिना इंटरनेट उपयोग के लिए Ctrl+S / ⌘S से सेव करें।',
     fixedVersion: 'यह ऑफ़लाइन फ़ाइल सहेजे गए संस्करण पर स्थिर रहती है।',
     otherApps: 'TaiOne के अन्य वेब ऐप देखें ↗',
-    otherAppsAria: 'TaiOne के अन्य वेब ऐप देखें (नए टैब में खुलेगा)'
+    otherAppsAria: 'TaiOne के अन्य वेब ऐप देखें (नए टैब में खुलेगा)',
+    shareBtn: 'यह टूल शेयर करें',
+    shareText: 'बिना अपलोड ऑफ़लाइन 1:1 A4 और 4×6 आईडी, रसीद और पासपोर्ट फोटो लेआउट।',
+    toastLinkCopied: 'लिंक कॉपी हो गया।',
+    shareFallbackHint: 'यह लिंक मैन्युअल रूप से कॉपी करें:',
+    toastUndo: 'पूर्ववत करें',
+    toastRestored: 'फ़ोटो वापस आ गए।',
+    errorBannerMsg: 'कुछ गड़बड़ हो गई।',
+    errorResetBtn: 'सेटिंग्स रीसेट करें और रीलोड करें',
+    errorReloadBtn: 'रीलोड करें',
+    pastVersions: 'पिछले संस्करण',
+    pastVersionsEmpty: 'अभी कोई संग्रहीत संस्करण नहीं है।',
+    shortcutHint: 'शॉर्टकट: ? मदद · Esc बंद करें · Ctrl/⌘+S ऑफ़लाइन सेव करें'
   },
   bn: {
     appName: 'প্রিন্ট শিট',
@@ -1948,7 +2433,19 @@ const messages = {
     offlineHint: 'ইন্টারনেট ছাড়া ব্যবহারের জন্য Ctrl+S / ⌘S দিয়ে সংরক্ষণ করুন।',
     fixedVersion: 'এই অফলাইন ফাইলটি সংরক্ষিত সংস্করণেই থাকে।',
     otherApps: 'TaiOne-এর অন্যান্য ওয়েব অ্যাপ ↗',
-    otherAppsAria: 'TaiOne-এর অন্যান্য ওয়েব অ্যাপ (নতুন ট্যাবে খুলবে)'
+    otherAppsAria: 'TaiOne-এর অন্যান্য ওয়েব অ্যাপ (নতুন ট্যাবে খুলবে)',
+    shareBtn: 'এই টুলটি শেয়ার করুন',
+    shareText: 'আপলোড ছাড়াই অফলাইনে 1:1 A4 ও 4×6 আইডি, রসিদ ও পাসপোর্ট ছবির লেআউট।',
+    toastLinkCopied: 'লিঙ্ক কপি হয়েছে।',
+    shareFallbackHint: 'এই লিঙ্কটি ম্যানুয়ালি কপি করুন:',
+    toastUndo: 'পূর্বাবস্থা',
+    toastRestored: 'ছবি ফিরিয়ে আনা হয়েছে।',
+    errorBannerMsg: 'একটি সমস্যা হয়েছে।',
+    errorResetBtn: 'সেটিংস রিসেট ও রিলোড',
+    errorReloadBtn: 'রিলোড',
+    pastVersions: 'আগের সংস্করণ',
+    pastVersionsEmpty: 'এখনো কোনো সংরক্ষিত সংস্করণ নেই।',
+    shortcutHint: 'শর্টকাট: ? সহায়তা · Esc বন্ধ · Ctrl/⌘+S অফলাইন সংরক্ষণ'
   },
   id: {
     appName: 'Lembar Cetak',
@@ -2008,7 +2505,19 @@ const messages = {
     offlineHint: 'Simpan salinan mandiri (Ctrl+S / ⌘S) untuk dipakai tanpa internet.',
     fixedVersion: 'File offline ini tetap pada versi yang disimpan.',
     otherApps: 'Lihat aplikasi web TaiOne lainnya ↗',
-    otherAppsAria: 'Lihat aplikasi web TaiOne lainnya (buka tab baru)'
+    otherAppsAria: 'Lihat aplikasi web TaiOne lainnya (buka tab baru)',
+    shareBtn: 'Bagikan alat ini',
+    shareText: 'Lembar tata letak A4 & 4×6 skala 1:1 luring tanpa unggah untuk KTP, struk, dan pasfoto.',
+    toastLinkCopied: 'Tautan disalin.',
+    shareFallbackHint: 'Salin tautan ini secara manual:',
+    toastUndo: 'Urungkan',
+    toastRestored: 'Foto dipulihkan.',
+    errorBannerMsg: 'Terjadi kesalahan.',
+    errorResetBtn: 'Setel ulang & muat ulang',
+    errorReloadBtn: 'Muat ulang',
+    pastVersions: 'Versi sebelumnya',
+    pastVersionsEmpty: 'Belum ada versi arsip.',
+    shortcutHint: 'Pintasan: ? Bantuan · Esc Tutup · Ctrl/⌘+S Simpan luring'
   },
   vi: {
     appName: 'Trang In',
@@ -2068,7 +2577,19 @@ const messages = {
     offlineHint: 'Lưu bản độc lập (Ctrl+S / ⌘S) để dùng không cần mạng.',
     fixedVersion: 'Tệp ngoại tuyến này giữ nguyên phiên bản đã lưu.',
     otherApps: 'Xem các ứng dụng khác của TaiOne ↗',
-    otherAppsAria: 'Xem các ứng dụng khác của TaiOne (mở tab mới)'
+    otherAppsAria: 'Xem các ứng dụng khác của TaiOne (mở tab mới)',
+    shareBtn: 'Chia sẻ công cụ này',
+    shareText: 'Dàn trang A4 & 4×6 tỷ lệ 1:1 ngoại tuyến, không tải lên cho giấy tờ, hóa đơn và ảnh thẻ.',
+    toastLinkCopied: 'Đã sao chép liên kết.',
+    shareFallbackHint: 'Sao chép liên kết này thủ công:',
+    toastUndo: 'Hoàn tác',
+    toastRestored: 'Đã khôi phục ảnh.',
+    errorBannerMsg: 'Đã xảy ra lỗi.',
+    errorResetBtn: 'Đặt lại cài đặt & tải lại',
+    errorReloadBtn: 'Tải lại',
+    pastVersions: 'Phiên bản trước',
+    pastVersionsEmpty: 'Chưa có phiên bản lưu trữ.',
+    shortcutHint: 'Phím tắt: ? Trợ giúp · Esc Đóng · Ctrl/⌘+S Lưu ngoại tuyến'
   },
   th: {
     appName: 'กระดาษจัดพิมพ์',
@@ -2128,7 +2649,19 @@ const messages = {
     offlineHint: 'บันทึกไฟล์เดี่ยว (Ctrl+S / ⌘S) เพื่อใช้งานแบบไม่ใช้เน็ต',
     fixedVersion: 'ไฟล์ออฟไลน์นี้จะคงเวอร์ชันที่บันทึกไว้',
     otherApps: 'ดูเว็บแอปอื่นของ TaiOne ↗',
-    otherAppsAria: 'ดูเว็บแอปอื่นของ TaiOne (เปิดแท็บใหม่)'
+    otherAppsAria: 'ดูเว็บแอปอื่นของ TaiOne (เปิดแท็บใหม่)',
+    shareBtn: 'แชร์เครื่องมือนี้',
+    shareText: 'จัดหน้า A4 และ 4×6 ขนาดจริง 1:1 ออฟไลน์ ไม่อัปโหลด สำหรับบัตร ใบเสร็จ และรูปถ่าย',
+    toastLinkCopied: 'คัดลอกลิงก์แล้ว',
+    shareFallbackHint: 'คัดลอกลิงก์นี้ด้วยตนเอง:',
+    toastUndo: 'เลิกทำ',
+    toastRestored: 'กู้คืนรูปแล้ว',
+    errorBannerMsg: 'เกิดข้อผิดพลาด',
+    errorResetBtn: 'รีเซ็ตการตั้งค่าและโหลดใหม่',
+    errorReloadBtn: 'โหลดใหม่',
+    pastVersions: 'เวอร์ชันก่อนหน้า',
+    pastVersionsEmpty: 'ยังไม่มีเวอร์ชันที่เก็บไว้',
+    shortcutHint: 'ทางลัด: ? วิธีใช้ · Esc ปิด · Ctrl/⌘+S บันทึกออฟไลน์'
   }
 };
 
@@ -2293,6 +2826,10 @@ function resolveLocale(manualLang) {
 
   const PREFS_KEY = 'print-sheet:prefs:v1';
   const LANG_KEY = 'print-sheet:lang:v1';
+  const SCHEMA_VERSION = 1;
+  const PUBLIC_URL = 'https://peterkuo.github.io/print-sheet/';
+  const TOAST_MS = 1800;
+  const UNDO_TOAST_MS = 4500;
 
   const TEMPLATES = [
     {
@@ -2369,8 +2906,10 @@ function resolveLocale(manualLang) {
     watermarkCustom: false,
     bwEnabled: false,
     photos: {},
+    lastCleared: null,
     activeSlotId: null,
-    toastTimer: null
+    toastTimer: null,
+    toastAction: null
   };
 
   const els = {
@@ -2392,13 +2931,49 @@ function resolveLocale(manualLang) {
     btnClear: document.getElementById('btn-clear'),
     fileInput: document.getElementById('file-input'),
     toast: document.getElementById('toast'),
+    toastText: document.getElementById('toast-text'),
+    toastActionBtn: document.getElementById('toast-action-btn'),
     printOnlyImg: document.getElementById('print-only-img'),
     helpBtn: document.getElementById('help-btn'),
     helpModal: document.getElementById('help-modal'),
     helpCloseBtn: document.getElementById('help-close-btn'),
+    helpShareBtn: document.getElementById('help-share-btn'),
+    shareFallback: document.getElementById('share-fallback'),
+    shareFallbackInput: document.getElementById('share-fallback-input'),
+    offlineLink: document.getElementById('offline'),
     langSelect: document.getElementById('language-select'),
-    otherAppsLink: document.getElementById('other-apps-link')
+    otherAppsLink: document.getElementById('other-apps-link'),
+    errorBanner: document.getElementById('error-banner'),
+    errorResetBtn: document.getElementById('error-reset-btn'),
+    errorReloadBtn: document.getElementById('error-reload-btn'),
+    errorDismissBtn: document.getElementById('error-dismiss-btn')
   };
+
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function t(key) {
     const dict = messages[state.lang] || messages.en;
@@ -2409,29 +2984,44 @@ function resolveLocale(manualLang) {
     return TEMPLATES.find((tpl) => tpl.id === state.templateId) || TEMPLATES[0];
   }
 
-  function loadPrefs() {
+  function parseStoredPrefs(raw) {
+    if (!raw || typeof raw !== 'string') return null;
     try {
-      state.manualLang = localStorage.getItem(LANG_KEY) || '';
-      const raw = localStorage.getItem(PREFS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          if (TEMPLATES.some((tpl) => tpl.id === parsed.templateId)) {
-            state.templateId = parsed.templateId;
-          }
-          if (typeof parsed.watermarkEnabled === 'boolean') {
-            state.watermarkEnabled = parsed.watermarkEnabled;
-          }
-          if (typeof parsed.watermarkText === 'string' && parsed.watermarkText.trim()) {
-            state.watermarkText = parsed.watermarkText.slice(0, 28);
-            state.watermarkCustom = Boolean(parsed.watermarkCustom);
-          }
-          if (typeof parsed.bwEnabled === 'boolean') {
-            state.bwEnabled = parsed.bwEnabled;
-          }
-        }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      // Accept legacy v001 payloads (no schemaVersion) and current schemaVersion === 1.
+      const ver = parsed.schemaVersion === undefined ? 1 : parsed.schemaVersion;
+      if (ver !== SCHEMA_VERSION) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function loadPrefs() {
+    const storedLang = safeStorageGet(LANG_KEY) || '';
+    state.manualLang = typeof storedLang === 'string' ? storedLang : '';
+
+    const raw = safeStorageGet(PREFS_KEY);
+    const parsed = parseStoredPrefs(raw);
+    if (parsed) {
+      if (TEMPLATES.some((tpl) => tpl.id === parsed.templateId)) {
+        state.templateId = parsed.templateId;
       }
-    } catch (_) {}
+      if (typeof parsed.watermarkEnabled === 'boolean') {
+        state.watermarkEnabled = parsed.watermarkEnabled;
+      }
+      if (typeof parsed.watermarkText === 'string' && parsed.watermarkText.trim()) {
+        state.watermarkText = parsed.watermarkText.slice(0, 28);
+        state.watermarkCustom = Boolean(parsed.watermarkCustom);
+      }
+      if (typeof parsed.bwEnabled === 'boolean') {
+        state.bwEnabled = parsed.bwEnabled;
+      }
+    } else if (raw) {
+      // Corrupted JSON or unknown schema: gracefully clear bad prefs instead of crashing.
+      safeStorageRemove(PREFS_KEY);
+    }
 
     state.lang = resolveLocale(state.manualLang);
     if (!state.watermarkCustom || !state.watermarkText) {
@@ -2441,16 +3031,15 @@ function resolveLocale(manualLang) {
 
   function savePrefs() {
     try {
-      localStorage.setItem(
-        PREFS_KEY,
-        JSON.stringify({
-          templateId: state.templateId,
-          watermarkEnabled: state.watermarkEnabled,
-          watermarkText: state.watermarkText,
-          watermarkCustom: state.watermarkCustom,
-          bwEnabled: state.bwEnabled
-        })
-      );
+      const payload = JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        templateId: state.templateId,
+        watermarkEnabled: state.watermarkEnabled,
+        watermarkText: state.watermarkText,
+        watermarkCustom: state.watermarkCustom,
+        bwEnabled: state.bwEnabled
+      });
+      safeStorageSet(PREFS_KEY, payload);
     } catch (_) {}
   }
 
@@ -2477,6 +3066,10 @@ function resolveLocale(manualLang) {
 
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) descMeta.setAttribute('content', t('description'));
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', t('appName'));
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', t('description'));
     const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (appleTitle) appleTitle.setAttribute('content', t('appName'));
     const appNameMeta = document.querySelector('meta[name="application-name"]');
@@ -2489,6 +3082,7 @@ function resolveLocale(manualLang) {
 
     els.helpBtn.setAttribute('aria-label', t('helpLabel'));
     els.helpCloseBtn.setAttribute('aria-label', t('closeLabel'));
+    if (els.errorDismissBtn) els.errorDismissBtn.setAttribute('aria-label', t('closeLabel'));
     els.watermarkInput.placeholder = t('watermarkPlaceholder');
     if (els.otherAppsLink) {
       els.otherAppsLink.setAttribute('aria-label', t('otherAppsAria'));
@@ -2508,13 +3102,39 @@ function resolveLocale(manualLang) {
     populateLanguageSelect();
   }
 
-  function showToast(msg) {
+  function hideToast() {
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    state.toastAction = null;
+    els.toast.classList.remove('is-visible');
+    if (els.toastActionBtn) els.toastActionBtn.hidden = true;
+  }
+
+  function showToast(msg, options) {
     if (state.toastTimer) clearTimeout(state.toastTimer);
-    els.toast.textContent = msg;
-    els.toast.hidden = false;
+    const opts = options || {};
+    const duration = typeof opts.duration === 'number' ? opts.duration : TOAST_MS;
+    if (els.toastText) els.toastText.textContent = msg;
+    else els.toast.textContent = msg;
+
+    if (els.toastActionBtn) {
+      if (opts.actionLabel && typeof opts.onAction === 'function') {
+        els.toastActionBtn.textContent = opts.actionLabel;
+        els.toastActionBtn.hidden = false;
+        state.toastAction = opts.onAction;
+      } else {
+        els.toastActionBtn.hidden = true;
+        state.toastAction = null;
+      }
+    }
+
+    els.toast.classList.add('is-visible');
     state.toastTimer = setTimeout(() => {
-      els.toast.hidden = true;
-    }, 2600);
+      hideToast();
+      if (typeof opts.onExpire === 'function') opts.onExpire();
+    }, duration);
   }
 
   function hasAnyPhotoInCurrentTemplate() {
@@ -2803,6 +3423,7 @@ function resolveLocale(manualLang) {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        state.lastCleared = null;
         state.photos[slotId] = {
           img,
           rotate: 0,
@@ -2921,14 +3542,91 @@ function resolveLocale(manualLang) {
 
   function handleClear() {
     const tpl = getCurrentTemplate();
+    const snapshot = {};
+    let count = 0;
     for (const slot of tpl.slots) {
-      delete state.photos[slot.id];
+      if (state.photos[slot.id]) {
+        snapshot[slot.id] = state.photos[slot.id];
+        delete state.photos[slot.id];
+        count += 1;
+      }
     }
+    if (!count) return;
+    state.lastCleared = snapshot;
     renderAll();
-    showToast(t('toastCleared'));
+    showToast(t('toastCleared'), {
+      duration: UNDO_TOAST_MS,
+      actionLabel: t('toastUndo'),
+      onAction: () => {
+        if (!state.lastCleared) return;
+        Object.assign(state.photos, state.lastCleared);
+        state.lastCleared = null;
+        renderAll();
+        showToast(t('toastRestored'));
+      },
+      onExpire: () => {
+        state.lastCleared = null;
+      }
+    });
+  }
+
+  function legacyCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function handleShare() {
+    if (els.shareFallback) els.shareFallback.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t('appName'),
+          text: t('shareText'),
+          url: PUBLIC_URL
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(PUBLIC_URL);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      copied = legacyCopyText(PUBLIC_URL);
+    }
+
+    if (copied) {
+      showToast(t('toastLinkCopied'));
+    } else if (els.shareFallback && els.shareFallbackInput) {
+      els.shareFallbackInput.value = PUBLIC_URL;
+      els.shareFallback.hidden = false;
+      els.shareFallbackInput.focus();
+      els.shareFallbackInput.select();
+    }
   }
 
   function openHelp() {
+    if (els.shareFallback) els.shareFallback.hidden = true;
     els.helpModal.hidden = false;
     els.helpCloseBtn.focus();
   }
@@ -2936,6 +3634,37 @@ function resolveLocale(manualLang) {
   function closeHelp() {
     els.helpModal.hidden = true;
     els.helpBtn.focus();
+  }
+
+  function showErrorBanner() {
+    if (!els.errorBanner) return;
+    els.errorBanner.hidden = false;
+  }
+
+  function setupGlobalErrorHandlers() {
+    if (els.errorResetBtn) {
+      els.errorResetBtn.addEventListener('click', () => {
+        safeStorageRemove(PREFS_KEY);
+        safeStorageRemove(LANG_KEY);
+        location.reload();
+      });
+    }
+    if (els.errorReloadBtn) {
+      els.errorReloadBtn.addEventListener('click', () => location.reload());
+    }
+    if (els.errorDismissBtn) {
+      els.errorDismissBtn.addEventListener('click', () => {
+        if (els.errorBanner) els.errorBanner.hidden = true;
+      });
+    }
+    window.addEventListener('error', (event) => {
+      if (event && event.message && /ResizeObserver loop/i.test(event.message)) return;
+      if (event && event.target && event.target !== window) return;
+      showErrorBanner();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      showErrorBanner();
+    });
   }
 
   function renderAll() {
@@ -2986,9 +3715,9 @@ function resolveLocale(manualLang) {
 
     els.langSelect.addEventListener('change', () => {
       state.manualLang = els.langSelect.value;
+      if (state.manualLang) safeStorageSet(LANG_KEY, state.manualLang);
+      else safeStorageRemove(LANG_KEY);
       try {
-        if (state.manualLang) localStorage.setItem(LANG_KEY, state.manualLang);
-        else localStorage.removeItem(LANG_KEY);
         if (location.protocol !== 'file:' && history.replaceState) {
           const u = new URL(location.href);
           if (u.searchParams.has('lang')) {
@@ -3009,6 +3738,17 @@ function resolveLocale(manualLang) {
     els.btnPrint.addEventListener('click', handlePrint);
     els.btnClear.addEventListener('click', handleClear);
 
+    if (els.toastActionBtn) {
+      els.toastActionBtn.addEventListener('click', () => {
+        const fn = state.toastAction;
+        if (typeof fn === 'function') fn();
+      });
+    }
+
+    if (els.helpShareBtn) {
+      els.helpShareBtn.addEventListener('click', handleShare);
+    }
+
     els.helpBtn.addEventListener('click', openHelp);
     els.helpCloseBtn.addEventListener('click', closeHelp);
     els.helpModal.addEventListener('click', (e) => {
@@ -3017,13 +3757,30 @@ function resolveLocale(manualLang) {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !els.helpModal.hidden) {
         closeHelp();
+        return;
+      }
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const typing = target && (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      );
+      if (!typing && e.key === '?' && els.helpModal.hidden) {
+        e.preventDefault();
+        openHelp();
       }
     });
   }
 
   function init() {
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    setupGlobalErrorHandlers();
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v002';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
+    if (els.offlineLink) {
+      els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);
+    }
     loadPrefs();
     bindEvents();
     renderAll();
