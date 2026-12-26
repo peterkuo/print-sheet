@@ -54,7 +54,7 @@
     <header class="top-bar">
       <div class="brand-group">
         <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
-        <span class="version-badge" dir="ltr" id="version-badge">v002 <span class="author-tag">by TaiOne</span></span>
+        <span class="version-badge" dir="ltr" id="version-badge">v003 <span class="author-tag">by TaiOne</span></span>
       </div>
       <div class="top-actions">
         <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
@@ -67,10 +67,27 @@
         <div class="template-bar mobile-only" role="tablist" aria-label="Sheet layout" id="template-bar-mobile"></div>
 
         <div class="paper-stage" id="paper-stage">
+          <div class="paper-meta" id="paper-meta">A4 · 210 × 297 mm · 1:1 true scale</div>
           <div class="paper-sheet" id="paper-sheet" data-ratio="a4">
-            <div class="paper-meta" id="paper-meta" aria-hidden="true">A4 · 210 × 297 mm · 1:1 true scale</div>
             <div class="paper-slots" id="paper-slots"></div>
-            <div class="paper-footer-mark" id="paper-footer-mark" data-text="paperFooter" aria-hidden="true">Processed locally · Not saved</div>
+          </div>
+          <div class="slot-editor-bar" id="slot-editor-bar" role="toolbar" aria-label="Photo adjustments" hidden>
+            <div class="slot-editor-row">
+              <div class="slot-zoom-group">
+                <button type="button" class="editor-btn" id="slot-zoom-out" aria-label="Zoom out">−</button>
+                <input type="range" id="slot-zoom-range" class="slot-zoom-range" min="50" max="300" step="5" value="100" aria-label="Zoom">
+                <button type="button" class="editor-btn" id="slot-zoom-in" aria-label="Zoom in">＋</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-reset-btn" data-text="zoomResetBtn">Reset</button>
+              </div>
+              <div class="slot-ops-group">
+                <button type="button" class="editor-btn" id="slot-rotate-btn" aria-label="Rotate 90°">↻</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-fit-btn">Fill</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-replace-btn" data-text="replaceBtn">Replace</button>
+                <button type="button" class="editor-btn editor-text-btn danger-text" id="slot-remove-btn" data-text="removeShortBtn">Remove</button>
+                <button type="button" class="editor-btn" id="slot-editor-close" aria-label="Close">✕</button>
+              </div>
+            </div>
+            <div class="slot-editor-hint" id="slot-editor-hint" data-text="dragZoomHint">Drag to align · Pinch or scroll to zoom</div>
           </div>
         </div>
       </section>
@@ -116,9 +133,11 @@
             <button type="button" class="text-btn" id="btn-export-jpg" data-text="exportJpg">Save JPG</button>
             <span class="dot-sep" aria-hidden="true">·</span>
             <button type="button" class="text-btn" id="btn-print" data-text="printBtn">Print</button>
-            <span class="dot-sep" aria-hidden="true">·</span>
-            <button type="button" class="text-btn danger-text" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
           </div>
+        </div>
+
+        <div class="panel-block clear-row">
+          <button type="button" class="text-btn danger-text clear-btn" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
         </div>
       </aside>
     </main>
@@ -132,7 +151,7 @@
       </div>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" popover="manual">
       <span class="toast-text" id="toast-text"></span>
       <button type="button" class="toast-action-btn" id="toast-action-btn" hidden></button>
     </div>
@@ -180,7 +199,7 @@
           <button type="button" id="update" class="secondary-pill-btn" data-text="checkUpdate" hidden>Check for updates &amp; install</button>
           <p class="help-subtext" data-text="browserUpdates">Browser tabs check for updates automatically when online.</p>
           <div id="updateStatus" class="help-status" role="status" aria-live="polite"></div>
-          <a id="offline" class="secondary-pill-btn" href="./offline.html" download="print-sheet-v002.html" data-text="downloadOffline">Download single-file offline HTML</a>
+          <a id="offline" class="secondary-pill-btn" href="./offline.html" download="print-sheet-v003.html" data-text="downloadOffline">Download single-file offline HTML</a>
           <p class="help-subtext" data-text="offlineHint">Save a standalone HTML copy (Ctrl+S / ⌘S) that works without internet.</p>
           <details id="versions" class="versions-details" hidden>
             <summary data-text="pastVersions">Previous versions</summary>

@@ -182,7 +182,8 @@ body {
 .primary-btn:focus-visible,
 .text-btn:focus-visible,
 .chip-btn:focus-visible,
-.slot-action-btn:focus-visible,
+.editor-btn:focus-visible,
+.slot-zoom-range:focus-visible,
 .sheet-slot:focus-visible,
 .other-apps-link:focus-visible,
 .secondary-pill-btn:focus-visible,
@@ -279,10 +280,12 @@ body {
   flex: 1;
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 260px;
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .paper-sheet {
@@ -298,7 +301,7 @@ body {
 /* A4 portrait: 210 / 297 */
 .paper-sheet[data-ratio="a4"] {
   aspect-ratio: 210 / 297;
-  height: min(50dvh, 470px);
+  height: min(49dvh, 460px);
   max-width: calc(100vw - 36px);
 }
 
@@ -306,33 +309,16 @@ body {
 .paper-sheet[data-ratio="4x6"] {
   aspect-ratio: 3 / 2;
   width: min(calc(100vw - 36px), 460px);
-  max-height: 46dvh;
+  max-height: 45dvh;
 }
 
 .paper-meta {
-  position: absolute;
-  top: 2.2%;
-  left: 0;
-  right: 0;
   text-align: center;
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
-  color: var(--ink-faint);
-  pointer-events: none;
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.paper-footer-mark {
-  position: absolute;
-  bottom: 1.8%;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 0.6rem;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
-  opacity: 0.9;
-  pointer-events: none;
+  line-height: 1.3;
 }
 
 .paper-slots {
@@ -367,8 +353,22 @@ body {
 
 .sheet-slot.has-image {
   border-style: solid;
-  border-color: rgba(44, 41, 37, 0.14);
+  border-color: rgba(44, 41, 37, 0.16);
   background: #ffffff;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sheet-slot.has-image.is-dragging {
+  cursor: grabbing;
+}
+
+.sheet-slot.is-selected {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px rgba(61, 56, 50, 0.18);
+  z-index: 2;
 }
 
 .slot-placeholder {
@@ -408,46 +408,85 @@ body {
   pointer-events: none;
 }
 
-.slot-tools {
-  position: absolute;
-  top: 5px;
-  right: 5px;
+/* Contextual photo editor bar (outside paper, zero preview obstruction) */
+.slot-editor-bar {
+  width: min(100%, 540px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  padding: 6px 10px;
   display: flex;
-  gap: 8px;
-  z-index: 3;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.slot-action-btn {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(44, 41, 37, 0.82);
-  color: #ffffff;
-  font-size: 0.82rem;
-  line-height: 1;
+.slot-editor-bar[hidden] {
+  display: none;
+}
+
+.slot-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.slot-zoom-group,
+.slot-ops-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.editor-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  padding: 0;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-/* Expand touch target slightly without covering tiny 390px ID card previews */
-.slot-action-btn::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
+.editor-text-btn {
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0 10px;
 }
 
-.slot-action-btn:hover {
-  background: rgba(25, 23, 20, 0.92);
+.editor-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
 }
 
-.slot-action-btn:active {
-  transform: scale(0.92);
+.editor-btn:active {
+  transform: scale(0.96);
+}
+
+.slot-zoom-range {
+  width: 96px;
+  height: var(--tap-min);
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0 2px;
+}
+
+.slot-editor-hint {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
 }
 
 /* 4x6 photo sheet tiled preview */
@@ -577,13 +616,13 @@ body {
 }
 
 .chip-btn {
-  min-height: 38px;
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   background: #ffffff;
   color: var(--ink-muted);
   border-radius: var(--radius-pill);
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 8px 14px;
+  font-size: 0.82rem;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -661,14 +700,29 @@ body {
   color: var(--danger);
 }
 
+.clear-row {
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.clear-btn {
+  width: 100%;
+  font-size: 0.84rem;
+}
+
 .dot-sep {
   color: var(--border-strong);
   font-size: 0.8rem;
 }
 
-/* Toast (fixed overlay, zero layout shift, smooth fade) */
+/* Toast (Top Layer popover + fixed fallback, zero layout shift, smooth fade) */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: none;
   left: 50%;
   bottom: calc(var(--safe-bottom) + 22px);
   transform: translate(-50%, 8px);
@@ -678,7 +732,7 @@ body {
   border-radius: var(--radius-pill);
   font-size: 0.86rem;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-  z-index: 120;
+  z-index: 200;
   max-width: calc(100vw - 32px);
   display: inline-flex;
   align-items: center;
@@ -687,6 +741,10 @@ body {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.toast:popover-open {
+  display: inline-flex;
 }
 
 .toast.is-visible {
@@ -1161,14 +1219,18 @@ body {
 
   .print-only-container {
     display: block !important;
-    width: 100%;
-    height: 100%;
+    width: var(--print-w, 210mm);
+    height: var(--print-h, 297mm);
+    margin: 0;
+    padding: 0;
   }
 
   .print-only-container img {
     display: block;
-    width: 100%;
-    height: auto;
+    width: var(--print-w, 210mm);
+    height: var(--print-h, 297mm);
+    max-width: none;
+    object-fit: contain;
   }
 }
 
@@ -1187,7 +1249,7 @@ body {
     <header class="top-bar">
       <div class="brand-group">
         <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
-        <span class="version-badge" dir="ltr" id="version-badge">v002 <span class="author-tag">by TaiOne</span></span>
+        <span class="version-badge" dir="ltr" id="version-badge">v003 <span class="author-tag">by TaiOne</span></span>
       </div>
       <div class="top-actions">
         <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
@@ -1200,10 +1262,27 @@ body {
         <div class="template-bar mobile-only" role="tablist" aria-label="Sheet layout" id="template-bar-mobile"></div>
 
         <div class="paper-stage" id="paper-stage">
+          <div class="paper-meta" id="paper-meta">A4 · 210 × 297 mm · 1:1 true scale</div>
           <div class="paper-sheet" id="paper-sheet" data-ratio="a4">
-            <div class="paper-meta" id="paper-meta" aria-hidden="true">A4 · 210 × 297 mm · 1:1 true scale</div>
             <div class="paper-slots" id="paper-slots"></div>
-            <div class="paper-footer-mark" id="paper-footer-mark" data-text="paperFooter" aria-hidden="true">Processed locally · Not saved</div>
+          </div>
+          <div class="slot-editor-bar" id="slot-editor-bar" role="toolbar" aria-label="Photo adjustments" hidden>
+            <div class="slot-editor-row">
+              <div class="slot-zoom-group">
+                <button type="button" class="editor-btn" id="slot-zoom-out" aria-label="Zoom out">−</button>
+                <input type="range" id="slot-zoom-range" class="slot-zoom-range" min="50" max="300" step="5" value="100" aria-label="Zoom">
+                <button type="button" class="editor-btn" id="slot-zoom-in" aria-label="Zoom in">＋</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-reset-btn" data-text="zoomResetBtn">Reset</button>
+              </div>
+              <div class="slot-ops-group">
+                <button type="button" class="editor-btn" id="slot-rotate-btn" aria-label="Rotate 90°">↻</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-fit-btn">Fill</button>
+                <button type="button" class="editor-btn editor-text-btn" id="slot-replace-btn" data-text="replaceBtn">Replace</button>
+                <button type="button" class="editor-btn editor-text-btn danger-text" id="slot-remove-btn" data-text="removeShortBtn">Remove</button>
+                <button type="button" class="editor-btn" id="slot-editor-close" aria-label="Close">✕</button>
+              </div>
+            </div>
+            <div class="slot-editor-hint" id="slot-editor-hint" data-text="dragZoomHint">Drag to align · Pinch or scroll to zoom</div>
           </div>
         </div>
       </section>
@@ -1249,9 +1328,11 @@ body {
             <button type="button" class="text-btn" id="btn-export-jpg" data-text="exportJpg">Save JPG</button>
             <span class="dot-sep" aria-hidden="true">·</span>
             <button type="button" class="text-btn" id="btn-print" data-text="printBtn">Print</button>
-            <span class="dot-sep" aria-hidden="true">·</span>
-            <button type="button" class="text-btn danger-text" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
           </div>
+        </div>
+
+        <div class="panel-block clear-row">
+          <button type="button" class="text-btn danger-text clear-btn" id="btn-clear" data-text="clearBtn" disabled>Clear</button>
         </div>
       </aside>
     </main>
@@ -1265,7 +1346,7 @@ body {
       </div>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" popover="manual">
       <span class="toast-text" id="toast-text"></span>
       <button type="button" class="toast-action-btn" id="toast-action-btn" hidden></button>
     </div>
@@ -1340,7 +1421,7 @@ SOFTWARE.</pre></details> · TaiOne</p>
     </div>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1410,7 +1491,7 @@ const messages = {
     removeTitle: 'Remove photo',
     helpTitle: 'How to use',
     helpP1: '<strong>Add photos:</strong> Tap any dashed frame to take or choose a photo (drag and drop works on desktop). Photos align automatically to true millimeter dimensions.',
-    helpP2: '<strong>Adjust & protect:</strong> Use the corner buttons to <strong>rotate 90°</strong>, toggle <strong>fill/fit</strong>, or remove a photo. Turn on <strong>Watermark</strong> for diagonal text and <strong>B&W Photocopy</strong> for crisp black-and-white prints.',
+    helpP2: '<strong>Adjust & protect:</strong> Drag any photo to align and pinch/scroll to zoom, or tap it to open the bar below the sheet to <strong>rotate 90°</strong>, toggle <strong>Fill/Fit</strong>, replace, or remove. Turn on <strong>Watermark</strong> for diagonal text and <strong>B&W Photocopy</strong> for crisp black-and-white prints.',
     helpP3: '<strong>Print at 1:1 scale:</strong> Tap <strong>Download Print PDF</strong> for a 300 DPI true-size PDF (print at "Actual size / 100%"). The 4×6 layout tiles 1 portrait into 8 standard 35×45 mm photos.',
     helpP4: '<strong>Privacy & offline:</strong> Everything runs <strong>locally in your browser</strong> with zero uploads. Photos stay in memory only and vanish when you reload or close the page.',
     helpP5: '<strong>Add to Home Screen:</strong> In iPhone/iPad Safari tap Share → <strong>Add to Home Screen</strong>; in Android Chrome tap Menu → <strong>Install app</strong>.',
@@ -1437,7 +1518,18 @@ const messages = {
     errorReloadBtn: 'Reload',
     pastVersions: 'Previous versions',
     pastVersionsEmpty: 'No archived versions yet.',
-    shortcutHint: 'Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy'
+    shortcutHint: 'Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy',
+    zoomOutTitle: 'Zoom out',
+    zoomInTitle: 'Zoom in',
+    zoomResetBtn: 'Reset',
+    fitCoverShort: 'Fill',
+    fitContainShort: 'Fit',
+    replaceBtn: 'Replace',
+    removeShortBtn: 'Remove',
+    dragZoomHint: 'Drag to align · Pinch or scroll to zoom',
+    toastWatermarkPausedPhoto: 'Watermark paused for ID photos (turn on manually if needed).',
+    toastPhotoRemoved: 'Photo removed.',
+    shareShortBtn: 'Share'
   },
   'zh-TW': {
     appName: '影印台紙',
@@ -1482,7 +1574,7 @@ const messages = {
     removeTitle: '移除此張照片',
     helpTitle: '使用說明',
     helpP1: '<strong>放入照片：</strong>點選紙面上的虛線框即可拍照或選取照片（電腦可直接拖放進框）。系統會依真實公釐尺寸自動對齊。',
-    helpP2: '<strong>微調與浮水印：</strong>放入後可點右上角<strong>旋轉 90°</strong>、切換<strong>滿版／完整顯示</strong>或移除。開啟<strong>防盜浮水印</strong>會加上斜紋文字；<strong>黑白影印風</strong>可提亮底色，超商印黑白更清晰省錢。',
+    helpP2: '<strong>對位微調與浮水印：</strong>放入後可直接<strong>拖曳對位、雙指或滾輪縮放</strong>，點選照片可在紙張下方開啟工具列<strong>旋轉 90°</strong>、切換<strong>滿版／完整</strong>、更換或移除。開啟<strong>防盜浮水印</strong>會加上斜紋文字；<strong>黑白影印風</strong>可提亮底色，超商印黑白更清晰省錢。',
     helpP3: '<strong>超商 1:1 列印：</strong>按<strong>下載可列印 PDF</strong> 產出 300 DPI 實尺寸檔案，列印時選「實際大小／100%」即為 1:1。大頭照 4×6 只需選 1 張，自動排滿 8 張 2 吋照。',
     helpP4: '<strong>隱私與離線安心：</strong>所有處理都在<strong>本機瀏覽器完成</strong>、零上傳。照片僅存記憶體，重整或關閉網頁自動清空。',
     helpP5: '<strong>加入主畫面：</strong>iPhone／iPad Safari 點「分享」→「<strong>加入主畫面</strong>」；Android Chrome 點選單 →「<strong>安裝並建立捷徑</strong>」。',
@@ -1509,7 +1601,18 @@ const messages = {
     errorReloadBtn: '重新載入',
     pastVersions: '歷史版本',
     pastVersionsEmpty: '尚無歷史版本。',
-    shortcutHint: '快捷鍵：? 說明 · Esc 關閉 · Ctrl/⌘+S 下載離線單檔'
+    shortcutHint: '快捷鍵：? 說明 · Esc 關閉 · Ctrl/⌘+S 下載離線單檔',
+    zoomOutTitle: '縮小',
+    zoomInTitle: '放大',
+    zoomResetBtn: '重置',
+    fitCoverShort: '滿版',
+    fitContainShort: '完整',
+    replaceBtn: '更換',
+    removeShortBtn: '移除',
+    dragZoomHint: '拖曳對位 · 雙指或滾輪縮放',
+    toastWatermarkPausedPhoto: '大頭照模式已暫停浮水印（如需可手動開啟）。',
+    toastPhotoRemoved: '已移除此張照片。',
+    shareShortBtn: '分享'
   },
   'zh-CN': {
     appName: '复印台纸',
@@ -1554,7 +1657,7 @@ const messages = {
     removeTitle: '移除此照片',
     helpTitle: '使用说明',
     helpP1: '<strong>放入照片：</strong>点击纸面上的虚线框即可拍照或选择照片（电脑支持直接拖入），按真实毫米尺寸自动对齐。',
-    helpP2: '<strong>微调与水印：</strong>放入后可点右上角<strong>旋转 90°</strong>、切换<strong>铺满／完整显示</strong>或移除。开启<strong>防盗水印</strong>添加斜纹文字，<strong>黑白复印风</strong>让打印更清晰。',
+    helpP2: '<strong>对齐微调与水印：</strong>放入后可直接<strong>拖动对齐、双指或滚轮缩放</strong>，点击照片可在纸张下方打开工具栏<strong>旋转 90°</strong>、切换<strong>铺满／完整</strong>、更换或移除。开启<strong>防盗水印</strong>添加斜纹文字，<strong>黑白复印风</strong>让打印更清晰。',
     helpP3: '<strong>1:1 实尺寸打印：</strong>点击<strong>下载可打印 PDF</strong> 生成 300 DPI 标准尺寸文件，打印时选“实际大小／100%”。4×6 版式只需选 1 张，自动排满 8 张 2 寸照。',
     helpP4: '<strong>隐私与离线：</strong>全部在<strong>本地浏览器完成</strong>、零上传。照片仅存内存，刷新或关闭页面即自动清空。',
     helpP5: '<strong>添加到主屏幕：</strong>iPhone／iPad Safari 点“分享”→“<strong>添加到主屏幕</strong>”；Android Chrome 点菜单 →“<strong>安装应用</strong>”。',
@@ -1581,7 +1684,18 @@ const messages = {
     errorReloadBtn: '重新加载',
     pastVersions: '历史版本',
     pastVersionsEmpty: '暂无历史版本。',
-    shortcutHint: '快捷键：? 帮助 · Esc 关闭 · Ctrl/⌘+S 下载离线单文件'
+    shortcutHint: '快捷键：? 帮助 · Esc 关闭 · Ctrl/⌘+S 下载离线单文件',
+    zoomOutTitle: '缩小',
+    zoomInTitle: '放大',
+    zoomResetBtn: '重置',
+    fitCoverShort: '铺满',
+    fitContainShort: '完整',
+    replaceBtn: '更换',
+    removeShortBtn: '移除',
+    dragZoomHint: '拖动对齐 · 双指或滚轮缩放',
+    toastWatermarkPausedPhoto: '证件照模式已暂停水印（如需可手动开启）。',
+    toastPhotoRemoved: '已移除此照片。',
+    shareShortBtn: '分享'
   },
   ja: {
     appName: '印刷レイアウト紙',
@@ -1653,7 +1767,18 @@ const messages = {
     errorReloadBtn: '再読み込み',
     pastVersions: '過去のバージョン',
     pastVersionsEmpty: 'まだアーカイブはありません。',
-    shortcutHint: 'ショートカット：? ヘルプ · Esc 閉じる · Ctrl/⌘+S オフライン保存'
+    shortcutHint: 'ショートカット：? ヘルプ · Esc 閉じる · Ctrl/⌘+S オフライン保存',
+    zoomOutTitle: '縮小',
+    zoomInTitle: '拡大',
+    zoomResetBtn: 'リセット',
+    fitCoverShort: '全面',
+    fitContainShort: '全体',
+    replaceBtn: '変更',
+    removeShortBtn: '削除',
+    dragZoomHint: 'ドラッグで位置調整・ピンチ／ホイールで拡大縮小',
+    toastWatermarkPausedPhoto: '証明写真モードでは透かしを一時停止しました（必要なら手動でオン）。',
+    toastPhotoRemoved: '写真を削除しました。',
+    shareShortBtn: '共有'
   },
   ko: {
     appName: '인쇄 배치지',
@@ -1725,7 +1850,18 @@ const messages = {
     errorReloadBtn: '새로고침',
     pastVersions: '이전 버전',
     pastVersionsEmpty: '보관된 버전이 없습니다.',
-    shortcutHint: '단축키: ? 도움말 · Esc 닫기 · Ctrl/⌘+S 오프라인 저장'
+    shortcutHint: '단축키: ? 도움말 · Esc 닫기 · Ctrl/⌘+S 오프라인 저장',
+    zoomOutTitle: '축소',
+    zoomInTitle: '확대',
+    zoomResetBtn: '초기화',
+    fitCoverShort: '채우기',
+    fitContainShort: '맞춤',
+    replaceBtn: '교체',
+    removeShortBtn: '제거',
+    dragZoomHint: '드래그로 위치 맞춤 · 핀치 또는 휠로 확대/축소',
+    toastWatermarkPausedPhoto: '증명사진 모드에서 워터마크를 일시 중지했습니다(필요시 수동 켜기).',
+    toastPhotoRemoved: '사진을 제거했습니다.',
+    shareShortBtn: '공유'
   },
   es: {
     appName: 'Hoja de Impresión',
@@ -1797,7 +1933,18 @@ const messages = {
     errorReloadBtn: 'Recargar',
     pastVersions: 'Versiones anteriores',
     pastVersionsEmpty: 'Aún no hay versiones archivadas.',
-    shortcutHint: 'Atajos: ? Ayuda · Esc Cerrar · Ctrl/⌘+S Guardar copia offline'
+    shortcutHint: 'Atajos: ? Ayuda · Esc Cerrar · Ctrl/⌘+S Guardar copia offline',
+    zoomOutTitle: 'Alejar',
+    zoomInTitle: 'Acercar',
+    zoomResetBtn: 'Restablecer',
+    fitCoverShort: 'Llenar',
+    fitContainShort: 'Ajustar',
+    replaceBtn: 'Cambiar',
+    removeShortBtn: 'Quitar',
+    dragZoomHint: 'Arrastra para alinear · Pellizca o usa la rueda para zoom',
+    toastWatermarkPausedPhoto: 'Marca de agua pausada para fotos de carné (actívala si la necesitas).',
+    toastPhotoRemoved: 'Foto eliminada.',
+    shareShortBtn: 'Compartir'
   },
   pt: {
     appName: 'Folha de Impressão',
@@ -1869,7 +2016,18 @@ const messages = {
     errorReloadBtn: 'Recarregar',
     pastVersions: 'Versões anteriores',
     pastVersionsEmpty: 'Ainda não há versões arquivadas.',
-    shortcutHint: 'Atalhos: ? Ajuda · Esc Fechar · Ctrl/⌘+S Salvar cópia offline'
+    shortcutHint: 'Atalhos: ? Ajuda · Esc Fechar · Ctrl/⌘+S Salvar cópia offline',
+    zoomOutTitle: 'Diminuir zoom',
+    zoomInTitle: 'Aumentar zoom',
+    zoomResetBtn: 'Redefinir',
+    fitCoverShort: 'Preencher',
+    fitContainShort: 'Ajustar',
+    replaceBtn: 'Trocar',
+    removeShortBtn: 'Remover',
+    dragZoomHint: 'Arraste para alinhar · Pinça ou roda para zoom',
+    toastWatermarkPausedPhoto: 'Marca d\'água pausada para fotos 3×4/2" (ative se precisar).',
+    toastPhotoRemoved: 'Foto removida.',
+    shareShortBtn: 'Compartilhar'
   },
   fr: {
     appName: 'Feuille d’impression',
@@ -1941,7 +2099,18 @@ const messages = {
     errorReloadBtn: 'Recharger',
     pastVersions: 'Versions précédentes',
     pastVersionsEmpty: 'Aucune version archivée.',
-    shortcutHint: 'Raccourcis : ? Aide · Esc Fermer · Ctrl/⌘+S Enregistrer hors ligne'
+    shortcutHint: 'Raccourcis : ? Aide · Esc Fermer · Ctrl/⌘+S Enregistrer hors ligne',
+    zoomOutTitle: 'Zoom arrière',
+    zoomInTitle: 'Zoom avant',
+    zoomResetBtn: 'Réinitialiser',
+    fitCoverShort: 'Remplir',
+    fitContainShort: 'Ajuster',
+    replaceBtn: 'Changer',
+    removeShortBtn: 'Supprimer',
+    dragZoomHint: 'Glisser pour aligner · Pincer ou molette pour zoomer',
+    toastWatermarkPausedPhoto: 'Filigrane en pause pour les photos d\'identité (réactivez si besoin).',
+    toastPhotoRemoved: 'Photo supprimée.',
+    shareShortBtn: 'Partager'
   },
   de: {
     appName: 'Druckbogen',
@@ -2013,7 +2182,18 @@ const messages = {
     errorReloadBtn: 'Neu laden',
     pastVersions: 'Frühere Versionen',
     pastVersionsEmpty: 'Noch keine archivierten Versionen.',
-    shortcutHint: 'Tastenkürzel: ? Hilfe · Esc Schließen · Ctrl/⌘+S Offline speichern'
+    shortcutHint: 'Tastenkürzel: ? Hilfe · Esc Schließen · Ctrl/⌘+S Offline speichern',
+    zoomOutTitle: 'Verkleinern',
+    zoomInTitle: 'Vergrößern',
+    zoomResetBtn: 'Zurücksetzen',
+    fitCoverShort: 'Füllen',
+    fitContainShort: 'Einpassen',
+    replaceBtn: 'Ersetzen',
+    removeShortBtn: 'Entfernen',
+    dragZoomHint: 'Ziehen zum Ausrichten · Zoomen per Geste oder Mausrad',
+    toastWatermarkPausedPhoto: 'Wasserzeichen für Passfotos pausiert (bei Bedarf manuell aktivieren).',
+    toastPhotoRemoved: 'Foto entfernt.',
+    shareShortBtn: 'Teilen'
   },
   it: {
     appName: 'Foglio di Stampa',
@@ -2085,7 +2265,18 @@ const messages = {
     errorReloadBtn: 'Ricarica',
     pastVersions: 'Versioni precedenti',
     pastVersionsEmpty: 'Nessuna versione archiviata.',
-    shortcutHint: 'Scorciatoie: ? Aiuto · Esc Chiudi · Ctrl/⌘+S Salva offline'
+    shortcutHint: 'Scorciatoie: ? Aiuto · Esc Chiudi · Ctrl/⌘+S Salva offline',
+    zoomOutTitle: 'Riduci',
+    zoomInTitle: 'Ingrandisci',
+    zoomResetBtn: 'Ripristina',
+    fitCoverShort: 'Riempi',
+    fitContainShort: 'Adatta',
+    replaceBtn: 'Cambia',
+    removeShortBtn: 'Rimuovi',
+    dragZoomHint: 'Trascina per allineare · Pizzica o scorri per lo zoom',
+    toastWatermarkPausedPhoto: 'Filigrana in pausa per fototessere (attivala manualmente se serve).',
+    toastPhotoRemoved: 'Foto rimossa.',
+    shareShortBtn: 'Condividi'
   },
   ru: {
     appName: 'Лист для печати',
@@ -2157,7 +2348,18 @@ const messages = {
     errorReloadBtn: 'Перезагрузить',
     pastVersions: 'Предыдущие версии',
     pastVersionsEmpty: 'Архивных версий пока нет.',
-    shortcutHint: 'Клавиши: ? Справка · Esc Закрыть · Ctrl/⌘+S Сохранить офлайн'
+    shortcutHint: 'Клавиши: ? Справка · Esc Закрыть · Ctrl/⌘+S Сохранить офлайн',
+    zoomOutTitle: 'Уменьшить',
+    zoomInTitle: 'Увеличить',
+    zoomResetBtn: 'Сброс',
+    fitCoverShort: 'Заполнить',
+    fitContainShort: 'Вместить',
+    replaceBtn: 'Заменить',
+    removeShortBtn: 'Удалить',
+    dragZoomHint: 'Перетащите для выравнивания · Зум щипком или колесом',
+    toastWatermarkPausedPhoto: 'Водяной знак приостановлен для фото на документы.',
+    toastPhotoRemoved: 'Фото удалено.',
+    shareShortBtn: 'Поделиться'
   },
   tr: {
     appName: 'Baskı Sayfası',
@@ -2229,7 +2431,18 @@ const messages = {
     errorReloadBtn: 'Yenile',
     pastVersions: 'Önceki sürümler',
     pastVersionsEmpty: 'Henüz arşivlenmiş sürüm yok.',
-    shortcutHint: 'Kısayollar: ? Yardım · Esc Kapat · Ctrl/⌘+S Çevrimdışı kaydet'
+    shortcutHint: 'Kısayollar: ? Yardım · Esc Kapat · Ctrl/⌘+S Çevrimdışı kaydet',
+    zoomOutTitle: 'Uzaklaştır',
+    zoomInTitle: 'Yakınlaştır',
+    zoomResetBtn: 'Sıfırla',
+    fitCoverShort: 'Doldur',
+    fitContainShort: 'Sığdır',
+    replaceBtn: 'Değiştir',
+    removeShortBtn: 'Kaldır',
+    dragZoomHint: 'Hizalamak için sürükle · Yakınlaştırmak için kıstır veya kaydır',
+    toastWatermarkPausedPhoto: 'Vesikalık modunda filigran duraklatıldı (gerekirse elle açın).',
+    toastPhotoRemoved: 'Fotoğraf kaldırıldı.',
+    shareShortBtn: 'Paylaş'
   },
   ar: {
     appName: 'ورقة الطباعة',
@@ -2301,7 +2514,18 @@ const messages = {
     errorReloadBtn: 'إعادة التحميل',
     pastVersions: 'الإصدارات السابقة',
     pastVersionsEmpty: 'لا توجد إصدارات مؤرشفة بعد.',
-    shortcutHint: 'الاختصارات: ? مساعدة · Esc إغلاق · Ctrl/⌘+S حفظ نسخة دون إنترنت'
+    shortcutHint: 'الاختصارات: ? مساعدة · Esc إغلاق · Ctrl/⌘+S حفظ نسخة دون إنترنت',
+    zoomOutTitle: 'تصغير',
+    zoomInTitle: 'تكبير',
+    zoomResetBtn: 'إعادة ضبط',
+    fitCoverShort: 'ملء',
+    fitContainShort: 'احتواء',
+    replaceBtn: 'تبديل',
+    removeShortBtn: 'حذف',
+    dragZoomHint: 'اسحب للمحاذاة · قرّب بالأصابع أو بعجلة الفأرة للتكبير',
+    toastWatermarkPausedPhoto: 'تم إيقاف العلامة المائية لصور الهوية (يمكنك تفعيلها يدويًا).',
+    toastPhotoRemoved: 'تمت إزالة الصورة.',
+    shareShortBtn: 'مشاركة'
   },
   hi: {
     appName: 'प्रिंट शीट',
@@ -2373,7 +2597,18 @@ const messages = {
     errorReloadBtn: 'रीलोड करें',
     pastVersions: 'पिछले संस्करण',
     pastVersionsEmpty: 'अभी कोई संग्रहीत संस्करण नहीं है।',
-    shortcutHint: 'शॉर्टकट: ? मदद · Esc बंद करें · Ctrl/⌘+S ऑफ़लाइन सेव करें'
+    shortcutHint: 'शॉर्टकट: ? मदद · Esc बंद करें · Ctrl/⌘+S ऑफ़लाइन सेव करें',
+    zoomOutTitle: 'ज़ूम आउट',
+    zoomInTitle: 'ज़ूम इन',
+    zoomResetBtn: 'रीसेट',
+    fitCoverShort: 'भरें',
+    fitContainShort: 'फ़िट',
+    replaceBtn: 'बदलें',
+    removeShortBtn: 'हटाएं',
+    dragZoomHint: 'अलाइन करने के लिए खींचें · ज़ूम के लिए पिंच या स्क्रॉल करें',
+    toastWatermarkPausedPhoto: 'पासपोर्ट फ़ोटो के लिए वॉटरमार्क रोका गया (आवश्यक हो तो मैन्युअल चालू करें)।',
+    toastPhotoRemoved: 'फ़ोटो हटाई गई।',
+    shareShortBtn: 'साझा करें'
   },
   bn: {
     appName: 'প্রিন্ট শিট',
@@ -2445,7 +2680,18 @@ const messages = {
     errorReloadBtn: 'রিলোড',
     pastVersions: 'আগের সংস্করণ',
     pastVersionsEmpty: 'এখনো কোনো সংরক্ষিত সংস্করণ নেই।',
-    shortcutHint: 'শর্টকাট: ? সহায়তা · Esc বন্ধ · Ctrl/⌘+S অফলাইন সংরক্ষণ'
+    shortcutHint: 'শর্টকাট: ? সহায়তা · Esc বন্ধ · Ctrl/⌘+S অফলাইন সংরক্ষণ',
+    zoomOutTitle: 'জুম আউট',
+    zoomInTitle: 'জুম ইন',
+    zoomResetBtn: 'রিসেট',
+    fitCoverShort: 'পূরণ',
+    fitContainShort: 'ফিট',
+    replaceBtn: 'বদলান',
+    removeShortBtn: 'সরান',
+    dragZoomHint: 'মিলিয়ে নিতে টানুন · জুম করতে পিঞ্চ বা স্ক্রল করুন',
+    toastWatermarkPausedPhoto: 'পাসপোর্ট ছবির জন্য ওয়াটারমার্ক বিরতি দেওয়া হয়েছে (প্রয়োজনে চালু করুন)।',
+    toastPhotoRemoved: 'ছবি সরানো হয়েছে।',
+    shareShortBtn: 'শেয়ার'
   },
   id: {
     appName: 'Lembar Cetak',
@@ -2517,7 +2763,18 @@ const messages = {
     errorReloadBtn: 'Muat ulang',
     pastVersions: 'Versi sebelumnya',
     pastVersionsEmpty: 'Belum ada versi arsip.',
-    shortcutHint: 'Pintasan: ? Bantuan · Esc Tutup · Ctrl/⌘+S Simpan luring'
+    shortcutHint: 'Pintasan: ? Bantuan · Esc Tutup · Ctrl/⌘+S Simpan luring',
+    zoomOutTitle: 'Perkecil',
+    zoomInTitle: 'Perbesar',
+    zoomResetBtn: 'Reset',
+    fitCoverShort: 'Penuh',
+    fitContainShort: 'Pas',
+    replaceBtn: 'Ganti',
+    removeShortBtn: 'Hapus',
+    dragZoomHint: 'Seret untuk meratakan · Cubit atau gulir untuk zoom',
+    toastWatermarkPausedPhoto: 'Tanda air dijeda untuk pas foto (aktifkan manual jika perlu).',
+    toastPhotoRemoved: 'Foto dihapus.',
+    shareShortBtn: 'Bagikan'
   },
   vi: {
     appName: 'Trang In',
@@ -2589,7 +2846,18 @@ const messages = {
     errorReloadBtn: 'Tải lại',
     pastVersions: 'Phiên bản trước',
     pastVersionsEmpty: 'Chưa có phiên bản lưu trữ.',
-    shortcutHint: 'Phím tắt: ? Trợ giúp · Esc Đóng · Ctrl/⌘+S Lưu ngoại tuyến'
+    shortcutHint: 'Phím tắt: ? Trợ giúp · Esc Đóng · Ctrl/⌘+S Lưu ngoại tuyến',
+    zoomOutTitle: 'Thu nhỏ',
+    zoomInTitle: 'Phóng to',
+    zoomResetBtn: 'Đặt lại',
+    fitCoverShort: 'Lấp đầy',
+    fitContainShort: 'Vừa khung',
+    replaceBtn: 'Đổi ảnh',
+    removeShortBtn: 'Xóa',
+    dragZoomHint: 'Kéo để căn chỉnh · Chụm hoặc cuộn để thu phóng',
+    toastWatermarkPausedPhoto: 'Đã tạm tắt hình mờ cho ảnh thẻ (bật thủ công nếu cần).',
+    toastPhotoRemoved: 'Đã xóa ảnh.',
+    shareShortBtn: 'Chia sẻ'
   },
   th: {
     appName: 'กระดาษจัดพิมพ์',
@@ -2661,7 +2929,18 @@ const messages = {
     errorReloadBtn: 'โหลดใหม่',
     pastVersions: 'เวอร์ชันก่อนหน้า',
     pastVersionsEmpty: 'ยังไม่มีเวอร์ชันที่เก็บไว้',
-    shortcutHint: 'ทางลัด: ? วิธีใช้ · Esc ปิด · Ctrl/⌘+S บันทึกออฟไลน์'
+    shortcutHint: 'ทางลัด: ? วิธีใช้ · Esc ปิด · Ctrl/⌘+S บันทึกออฟไลน์',
+    zoomOutTitle: 'ซูมออก',
+    zoomInTitle: 'ซูมเข้า',
+    zoomResetBtn: 'รีเซ็ต',
+    fitCoverShort: 'เต็มกรอบ',
+    fitContainShort: 'พอดีภาพ',
+    replaceBtn: 'เปลี่ยนรูป',
+    removeShortBtn: 'ลบ',
+    dragZoomHint: 'ลากเพื่อจัดตำแหน่ง · จีบนิ้วหรือเลื่อนเมาส์เพื่อซูม',
+    toastWatermarkPausedPhoto: 'พักลายน้ำสำหรับโหมดรูปติดบัตร (เปิดเองได้หากต้องการ)',
+    toastPhotoRemoved: 'ลบรูปแล้ว',
+    shareShortBtn: 'แชร์'
   }
 };
 
@@ -2858,8 +3137,8 @@ function resolveLocale(manualLang) {
       pxH: 3508,
       metaKey: 'metaA4Exact',
       slots: [
-        { id: 'id1', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 13.4, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
-        { id: 'id2', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 111.0, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'front', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 13.4, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'back', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 111.0, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
         { id: 'book', labelKey: 'slotBook', dim: '160 × 105 mm', x: 25, y: 124, w: 160, h: 105, defaultFit: 'contain' }
       ]
     },
@@ -2904,10 +3183,12 @@ function resolveLocale(manualLang) {
     watermarkEnabled: false,
     watermarkText: '',
     watermarkCustom: false,
+    watermarkAutoPausedForPhoto: false,
     bwEnabled: false,
     photos: {},
     lastCleared: null,
     activeSlotId: null,
+    selectedSlotId: null,
     toastTimer: null,
     toastAction: null
   };
@@ -2916,9 +3197,20 @@ function resolveLocale(manualLang) {
     versionBadge: document.getElementById('version-badge'),
     templateBarMobile: document.getElementById('template-bar-mobile'),
     templateBarDesktop: document.getElementById('template-bar-desktop'),
+    paperStage: document.getElementById('paper-stage'),
     paperSheet: document.getElementById('paper-sheet'),
     paperMeta: document.getElementById('paper-meta'),
     paperSlots: document.getElementById('paper-slots'),
+    slotEditorBar: document.getElementById('slot-editor-bar'),
+    slotZoomOut: document.getElementById('slot-zoom-out'),
+    slotZoomRange: document.getElementById('slot-zoom-range'),
+    slotZoomIn: document.getElementById('slot-zoom-in'),
+    slotResetBtn: document.getElementById('slot-reset-btn'),
+    slotRotateBtn: document.getElementById('slot-rotate-btn'),
+    slotFitBtn: document.getElementById('slot-fit-btn'),
+    slotReplaceBtn: document.getElementById('slot-replace-btn'),
+    slotRemoveBtn: document.getElementById('slot-remove-btn'),
+    slotEditorClose: document.getElementById('slot-editor-close'),
     toggleWatermark: document.getElementById('toggle-watermark'),
     toggleBw: document.getElementById('toggle-bw'),
     watermarkDrawer: document.getElementById('watermark-drawer'),
@@ -2933,6 +3225,7 @@ function resolveLocale(manualLang) {
     toast: document.getElementById('toast'),
     toastText: document.getElementById('toast-text'),
     toastActionBtn: document.getElementById('toast-action-btn'),
+    printOnlyContainer: document.getElementById('print-only-container'),
     printOnlyImg: document.getElementById('print-only-img'),
     helpBtn: document.getElementById('help-btn'),
     helpModal: document.getElementById('help-modal'),
@@ -2948,6 +3241,10 @@ function resolveLocale(manualLang) {
     errorReloadBtn: document.getElementById('error-reload-btn'),
     errorDismissBtn: document.getElementById('error-dismiss-btn')
   };
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
 
   function safeStorageGet(key) {
     try {
@@ -3083,6 +3380,13 @@ function resolveLocale(manualLang) {
     els.helpBtn.setAttribute('aria-label', t('helpLabel'));
     els.helpCloseBtn.setAttribute('aria-label', t('closeLabel'));
     if (els.errorDismissBtn) els.errorDismissBtn.setAttribute('aria-label', t('closeLabel'));
+    if (els.slotZoomOut) els.slotZoomOut.setAttribute('aria-label', t('zoomOutTitle'));
+    if (els.slotZoomIn) els.slotZoomIn.setAttribute('aria-label', t('zoomInTitle'));
+    if (els.slotRotateBtn) {
+      els.slotRotateBtn.setAttribute('aria-label', t('rotateTitle'));
+      els.slotRotateBtn.title = t('rotateTitle');
+    }
+    if (els.slotEditorClose) els.slotEditorClose.setAttribute('aria-label', t('closeLabel'));
     els.watermarkInput.placeholder = t('watermarkPlaceholder');
     if (els.otherAppsLink) {
       els.otherAppsLink.setAttribute('aria-label', t('otherAppsAria'));
@@ -3110,6 +3414,11 @@ function resolveLocale(manualLang) {
     state.toastAction = null;
     els.toast.classList.remove('is-visible');
     if (els.toastActionBtn) els.toastActionBtn.hidden = true;
+    if (typeof els.toast.hidePopover === 'function') {
+      try {
+        els.toast.hidePopover();
+      } catch (_) {}
+    }
   }
 
   function showToast(msg, options) {
@@ -3130,6 +3439,11 @@ function resolveLocale(manualLang) {
       }
     }
 
+    if (typeof els.toast.showPopover === 'function') {
+      try {
+        els.toast.showPopover();
+      } catch (_) {}
+    }
     els.toast.classList.add('is-visible');
     state.toastTimer = setTimeout(() => {
       hideToast();
@@ -3156,6 +3470,29 @@ function resolveLocale(manualLang) {
     els.btnClear.disabled = !hasAnyPhotoInCurrentTemplate();
   }
 
+  function switchTemplate(nextId) {
+    if (state.templateId === nextId) return;
+    const prevTpl = getCurrentTemplate();
+    state.templateId = nextId;
+    const nextTpl = getCurrentTemplate();
+
+    // Auto-pause watermark when entering 4x6 portrait photo mode to avoid stamping faces.
+    if (!prevTpl.tiled2Inch && nextTpl.tiled2Inch && state.watermarkEnabled) {
+      state.watermarkEnabled = false;
+      state.watermarkAutoPausedForPhoto = true;
+      showToast(t('toastWatermarkPausedPhoto'), { duration: 3000 });
+    } else if (prevTpl.tiled2Inch && !nextTpl.tiled2Inch && state.watermarkAutoPausedForPhoto) {
+      state.watermarkEnabled = true;
+      state.watermarkAutoPausedForPhoto = false;
+    }
+
+    if (state.selectedSlotId && !nextTpl.slots.some((s) => s.id === state.selectedSlotId)) {
+      state.selectedSlotId = null;
+    }
+    savePrefs();
+    renderAll();
+  }
+
   function renderTemplateBars() {
     const containers = [els.templateBarMobile, els.templateBarDesktop];
     for (const container of containers) {
@@ -3168,12 +3505,7 @@ function resolveLocale(manualLang) {
         btn.setAttribute('aria-selected', tpl.id === state.templateId ? 'true' : 'false');
         btn.dataset.templateId = tpl.id;
         btn.textContent = t(tpl.nameKey);
-        btn.addEventListener('click', () => {
-          if (state.templateId === tpl.id) return;
-          state.templateId = tpl.id;
-          savePrefs();
-          renderAll();
-        });
+        btn.addEventListener('click', () => switchTemplate(tpl.id));
         container.appendChild(btn);
       }
     }
@@ -3186,12 +3518,16 @@ function resolveLocale(manualLang) {
     const srcW = isQuarterTurn ? img.naturalHeight : img.naturalWidth;
     const srcH = isQuarterTurn ? img.naturalWidth : img.naturalHeight;
 
-    const scale = entry.fit === 'contain'
+    const baseScale = entry.fit === 'contain'
       ? Math.min(dw / srcW, dh / srcH)
       : Math.max(dw / srcW, dh / srcH);
+    const zoom = clamp(typeof entry.zoom === 'number' ? entry.zoom : 1, 0.5, 3);
+    const scale = baseScale * zoom;
 
     const drawW = img.naturalWidth * scale;
     const drawH = img.naturalHeight * scale;
+    const tx = clamp(typeof entry.offsetX === 'number' ? entry.offsetX : 0, -1.5, 1.5) * dw;
+    const ty = clamp(typeof entry.offsetY === 'number' ? entry.offsetY : 0, -1.5, 1.5) * dh;
 
     ctx.save();
     ctx.beginPath();
@@ -3202,7 +3538,7 @@ function resolveLocale(manualLang) {
       ctx.filter = 'grayscale(100%) contrast(1.28) brightness(1.06)';
     }
 
-    ctx.translate(dx + dw / 2, dy + dh / 2);
+    ctx.translate(dx + dw / 2 + tx, dy + dh / 2 + ty);
     ctx.rotate((rot * Math.PI) / 180);
     ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
@@ -3293,6 +3629,192 @@ function resolveLocale(manualLang) {
     return slot.labelNum ? `${base} ${slot.labelNum}` : base;
   }
 
+  function redrawSlotCanvas(slotId) {
+    const tpl = getCurrentTemplate();
+    const slot = tpl.slots.find((s) => s.id === slotId);
+    const entry = state.photos[slotId];
+    if (!slot || !entry) return;
+    const slotEl = els.paperSlots.querySelector(`.sheet-slot[data-slot-id="${slotId}"]`);
+    const canvas = slotEl && slotEl.querySelector('.slot-canvas');
+    if (canvas) renderSlotCanvas(canvas, slot, entry, tpl);
+  }
+
+  function updateSlotEditorUI() {
+    const tpl = getCurrentTemplate();
+    const valid = state.selectedSlotId &&
+      tpl.slots.some((s) => s.id === state.selectedSlotId) &&
+      Boolean(state.photos[state.selectedSlotId]);
+
+    if (!valid) {
+      state.selectedSlotId = null;
+    }
+
+    els.paperSlots.querySelectorAll('.sheet-slot').forEach((el) => {
+      el.classList.toggle('is-selected', Boolean(state.selectedSlotId && el.dataset.slotId === state.selectedSlotId));
+    });
+
+    if (!els.slotEditorBar) return;
+    if (!state.selectedSlotId) {
+      els.slotEditorBar.hidden = true;
+      return;
+    }
+
+    const entry = state.photos[state.selectedSlotId];
+    els.slotEditorBar.hidden = false;
+    if (els.slotZoomRange) {
+      els.slotZoomRange.value = String(Math.round(clamp(entry.zoom || 1, 0.5, 3) * 100));
+    }
+    if (els.slotFitBtn) {
+      const isCover = entry.fit !== 'contain';
+      els.slotFitBtn.textContent = isCover ? t('fitCoverShort') : t('fitContainShort');
+      const fullTitle = isCover ? t('fitCoverTitle') : t('fitContainTitle');
+      els.slotFitBtn.title = fullTitle;
+      els.slotFitBtn.setAttribute('aria-label', fullTitle);
+    }
+  }
+
+  function openSlotPicker(slotId) {
+    state.activeSlotId = slotId;
+    els.fileInput.value = '';
+    els.fileInput.click();
+  }
+
+  function attachSlotInteractions(slotEl, slot, entry, tpl, canvas) {
+    const pointers = new Map();
+    let dragStart = null;
+    let pinchStart = null;
+    let moved = false;
+
+    const getUnitSize = () => {
+      const rect = slotEl.getBoundingClientRect();
+      const unitW = Math.max(20, tpl.tiled2Inch ? rect.width / 4 : rect.width);
+      const unitH = Math.max(20, tpl.tiled2Inch ? rect.height / 2 : rect.height);
+      return { unitW, unitH };
+    };
+
+    const startPinch = () => {
+      const pts = [...pointers.values()];
+      if (pts.length < 2) return;
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      pinchStart = {
+        dist,
+        zoom: entry.zoom || 1,
+        midX,
+        midY,
+        offsetX: entry.offsetX || 0,
+        offsetY: entry.offsetY || 0
+      };
+      dragStart = null;
+    };
+
+    slotEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      slotEl.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        moved = false;
+        pinchStart = null;
+        dragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          offsetX: entry.offsetX || 0,
+          offsetY: entry.offsetY || 0
+        };
+      } else if (pointers.size === 2) {
+        moved = true;
+        startPinch();
+      }
+    });
+
+    slotEl.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size >= 2 && pinchStart) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const { unitW, unitH } = getUnitSize();
+        entry.zoom = clamp(pinchStart.zoom * (dist / pinchStart.dist), 0.5, 3);
+        entry.offsetX = clamp(pinchStart.offsetX + (midX - pinchStart.midX) / unitW, -1.5, 1.5);
+        entry.offsetY = clamp(pinchStart.offsetY + (midY - pinchStart.midY) / unitH, -1.5, 1.5);
+        if (state.selectedSlotId !== slot.id) {
+          state.selectedSlotId = slot.id;
+        }
+        updateSlotEditorUI();
+        renderSlotCanvas(canvas, slot, entry, tpl);
+        return;
+      }
+
+      if (pointers.size === 1 && dragStart) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (!moved && Math.hypot(dx, dy) > 4) {
+          moved = true;
+          slotEl.classList.add('is-dragging');
+          if (state.selectedSlotId !== slot.id) {
+            state.selectedSlotId = slot.id;
+            updateSlotEditorUI();
+          }
+        }
+        if (moved) {
+          const { unitW, unitH } = getUnitSize();
+          entry.offsetX = clamp(dragStart.offsetX + dx / unitW, -1.5, 1.5);
+          entry.offsetY = clamp(dragStart.offsetY + dy / unitH, -1.5, 1.5);
+          renderSlotCanvas(canvas, slot, entry, tpl);
+        }
+      }
+    });
+
+    const endPointer = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (slotEl.hasPointerCapture && slotEl.hasPointerCapture(e.pointerId)) {
+        try {
+          slotEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      if (pointers.size < 2) pinchStart = null;
+      if (pointers.size === 1) {
+        const [rem] = pointers.values();
+        dragStart = {
+          x: rem.x,
+          y: rem.y,
+          offsetX: entry.offsetX || 0,
+          offsetY: entry.offsetY || 0
+        };
+      }
+      if (pointers.size === 0) {
+        slotEl.classList.remove('is-dragging');
+        if (!moved) {
+          state.selectedSlotId = slot.id;
+          updateSlotEditorUI();
+        }
+        dragStart = null;
+      }
+    };
+
+    slotEl.addEventListener('pointerup', endPointer);
+    slotEl.addEventListener('pointercancel', endPointer);
+
+    slotEl.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openSlotPicker(slot.id);
+    });
+
+    slotEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.0015);
+      entry.zoom = clamp((entry.zoom || 1) * factor, 0.5, 3);
+      state.selectedSlotId = slot.id;
+      updateSlotEditorUI();
+      renderSlotCanvas(canvas, slot, entry, tpl);
+    }, { passive: false });
+  }
+
   function renderPaper() {
     const tpl = getCurrentTemplate();
     els.paperSheet.dataset.ratio = tpl.ratio;
@@ -3320,49 +3842,7 @@ function resolveLocale(manualLang) {
         const canvas = document.createElement('canvas');
         canvas.className = 'slot-canvas';
         slotEl.appendChild(canvas);
-
-        const tools = document.createElement('div');
-        tools.className = 'slot-tools';
-
-        const btnRot = document.createElement('button');
-        btnRot.type = 'button';
-        btnRot.className = 'slot-action-btn';
-        btnRot.textContent = '↻';
-        btnRot.title = t('rotateTitle');
-        btnRot.setAttribute('aria-label', t('rotateTitle'));
-        btnRot.addEventListener('click', (e) => {
-          e.stopPropagation();
-          entry.rotate = (entry.rotate + 90) % 360;
-          renderPaper();
-        });
-
-        const btnFit = document.createElement('button');
-        btnFit.type = 'button';
-        btnFit.className = 'slot-action-btn';
-        btnFit.textContent = entry.fit === 'cover' ? '⤢' : '⤡';
-        btnFit.title = entry.fit === 'cover' ? t('fitCoverTitle') : t('fitContainTitle');
-        btnFit.setAttribute('aria-label', btnFit.title);
-        btnFit.addEventListener('click', (e) => {
-          e.stopPropagation();
-          entry.fit = entry.fit === 'cover' ? 'contain' : 'cover';
-          renderPaper();
-        });
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.className = 'slot-action-btn';
-        btnDel.textContent = '×';
-        btnDel.title = t('removeTitle');
-        btnDel.setAttribute('aria-label', t('removeTitle'));
-        btnDel.addEventListener('click', (e) => {
-          e.stopPropagation();
-          delete state.photos[slot.id];
-          renderAll();
-        });
-
-        tools.append(btnRot, btnFit, btnDel);
-        slotEl.appendChild(tools);
-
+        attachSlotInteractions(slotEl, slot, entry, tpl, canvas);
         requestAnimationFrame(() => renderSlotCanvas(canvas, slot, entry, tpl));
       } else {
         const placeholder = document.createElement('div');
@@ -3378,19 +3858,19 @@ function resolveLocale(manualLang) {
         dim.textContent = slot.dim;
         placeholder.append(plus, lbl, dim);
         slotEl.appendChild(placeholder);
+
+        slotEl.addEventListener('click', () => openSlotPicker(slot.id));
       }
 
-      const openPicker = () => {
-        state.activeSlotId = slot.id;
-        els.fileInput.value = '';
-        els.fileInput.click();
-      };
-
-      slotEl.addEventListener('click', openPicker);
       slotEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openPicker();
+          if (state.photos[slot.id]) {
+            state.selectedSlotId = slot.id;
+            updateSlotEditorUI();
+          } else {
+            openSlotPicker(slot.id);
+          }
         }
       });
 
@@ -3412,6 +3892,8 @@ function resolveLocale(manualLang) {
 
       els.paperSlots.appendChild(slotEl);
     }
+
+    updateSlotEditorUI();
   }
 
   function loadFileIntoSlot(file, slotId) {
@@ -3427,8 +3909,12 @@ function resolveLocale(manualLang) {
         state.photos[slotId] = {
           img,
           rotate: 0,
-          fit: slot.defaultFit || 'cover'
+          fit: slot.defaultFit || 'cover',
+          zoom: 1,
+          offsetX: 0,
+          offsetY: 0
         };
+        state.selectedSlotId = slotId;
         renderAll();
       };
       img.onerror = () => showToast(t('toastLoadError'));
@@ -3513,7 +3999,11 @@ function resolveLocale(manualLang) {
       tpl.pageH
     );
     triggerDownload(pdfBlob, `print-sheet-${tpl.id}-${formatDateStamp()}.pdf`);
-    showToast(t('toastPdfDone'));
+    showToast(t('toastPdfDone'), {
+      duration: 4200,
+      actionLabel: t('shareShortBtn'),
+      onAction: () => handleShare()
+    });
   }
 
   function handleExportJpg() {
@@ -3528,11 +4018,27 @@ function resolveLocale(manualLang) {
     showToast(t('toastJpgDone'));
   }
 
+  function syncPrintPageRule(tpl) {
+    let styleEl = document.getElementById('print-page-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'print-page-style';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${tpl.pageW}mm ${tpl.pageH}mm; margin: 0; } }`;
+    if (els.printOnlyContainer) {
+      els.printOnlyContainer.style.setProperty('--print-w', `${tpl.pageW}mm`);
+      els.printOnlyContainer.style.setProperty('--print-h', `${tpl.pageH}mm`);
+    }
+  }
+
   function handlePrint() {
     if (!hasAnyPhotoInCurrentTemplate()) {
       showToast(t('toastNeedPhoto'));
       return;
     }
+    const tpl = getCurrentTemplate();
+    syncPrintPageRule(tpl);
     const canvas = renderExportCanvas();
     els.printOnlyImg.src = canvas.toDataURL('image/jpeg', 0.92);
     els.printOnlyImg.onload = () => {
@@ -3552,6 +4058,7 @@ function resolveLocale(manualLang) {
       }
     }
     if (!count) return;
+    state.selectedSlotId = null;
     state.lastCleared = snapshot;
     renderAll();
     showToast(t('toastCleared'), {
@@ -3684,6 +4191,7 @@ function resolveLocale(manualLang) {
 
     els.toggleWatermark.addEventListener('change', () => {
       state.watermarkEnabled = els.toggleWatermark.checked;
+      state.watermarkAutoPausedForPhoto = false;
       savePrefs();
       updateControlsUI();
       renderPaper();
@@ -3733,6 +4241,118 @@ function resolveLocale(manualLang) {
       renderAll();
     });
 
+    const getSelectedEntry = () => (state.selectedSlotId ? state.photos[state.selectedSlotId] : null);
+
+    if (els.slotZoomOut) {
+      els.slotZoomOut.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Math.round(((entry.zoom || 1) - 0.1) * 100) / 100, 0.5, 3);
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotZoomIn) {
+      els.slotZoomIn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Math.round(((entry.zoom || 1) + 0.1) * 100) / 100, 0.5, 3);
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotZoomRange) {
+      els.slotZoomRange.addEventListener('input', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Number(els.slotZoomRange.value) / 100, 0.5, 3);
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotResetBtn) {
+      els.slotResetBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = 1;
+        entry.offsetX = 0;
+        entry.offsetY = 0;
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotRotateBtn) {
+      els.slotRotateBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.rotate = ((entry.rotate || 0) + 90) % 360;
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotFitBtn) {
+      els.slotFitBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.fit = entry.fit === 'cover' ? 'contain' : 'cover';
+        entry.zoom = 1;
+        entry.offsetX = 0;
+        entry.offsetY = 0;
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotReplaceBtn) {
+      els.slotReplaceBtn.addEventListener('click', () => {
+        if (state.selectedSlotId) openSlotPicker(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotRemoveBtn) {
+      els.slotRemoveBtn.addEventListener('click', () => {
+        const slotId = state.selectedSlotId;
+        if (!slotId || !state.photos[slotId]) return;
+        const removed = state.photos[slotId];
+        delete state.photos[slotId];
+        state.selectedSlotId = null;
+        state.lastCleared = { [slotId]: removed };
+        renderAll();
+        showToast(t('toastPhotoRemoved'), {
+          duration: UNDO_TOAST_MS,
+          actionLabel: t('toastUndo'),
+          onAction: () => {
+            if (!state.lastCleared) return;
+            Object.assign(state.photos, state.lastCleared);
+            state.lastCleared = null;
+            state.selectedSlotId = slotId;
+            renderAll();
+            showToast(t('toastRestored'));
+          },
+          onExpire: () => {
+            state.lastCleared = null;
+          }
+        });
+      });
+    }
+
+    if (els.slotEditorClose) {
+      els.slotEditorClose.addEventListener('click', () => {
+        state.selectedSlotId = null;
+        updateSlotEditorUI();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!state.selectedSlotId) return;
+      if (e.target.closest('.sheet-slot') || e.target.closest('#slot-editor-bar')) return;
+      state.selectedSlotId = null;
+      updateSlotEditorUI();
+    });
+
     els.btnExportPdf.addEventListener('click', handleExportPdf);
     els.btnExportJpg.addEventListener('click', handleExportJpg);
     els.btnPrint.addEventListener('click', handlePrint);
@@ -3776,7 +4396,7 @@ function resolveLocale(manualLang) {
 
   function init() {
     setupGlobalErrorHandlers();
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v002';
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v003';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
     if (els.offlineLink) {
       els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);

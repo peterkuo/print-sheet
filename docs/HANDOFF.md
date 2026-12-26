@@ -17,7 +17,7 @@
 - `app.js`、`pdf-writer.js`：4 組物理公釐版型、300 DPI Canvas 與零相依 PDF 1.4 產生器、安全 `localStorage` 包裝與 `schemaVersion: 1` 驗證／損毀自癒、全域 `error`/`unhandledrejection` 逃生出口、清空 4.5s 記憶體 Undo、1.8s 非擠動 Toast、快捷鍵（`?` 開說明、`Esc` 關彈窗）、R053 分享降級鏈。
 - `locales.js`：完整 18 語系（含 R053 分享、Undo、錯誤提示、歷史版本、快捷鍵說明）。
 - `site.js`、`sw.js`、`download.js`、`offline.html`：瀏覽器與安裝版隔離快取、線上動態讀取 `./history/index.json`、單檔離線下載（`Ctrl/⌘+S`）、GoatCounter 線上計數（`/print-sheet/`）。
-- `version.js`（`v002`）、`history/index.json`（含 `v001`）、`history/v001.html`、`tools/blocked-versions.json`、`tools/history.mjs`、`tools/build-offline.mjs`、`tools/verify.mjs`、`tools/smoke.mjs`、`.github/workflows/verify.yml`。
+- `version.js`（`v003`）、`history/index.json`（含 `v001`）、`history/v001.html`、`tools/blocked-versions.json`、`tools/history.mjs`、`tools/build-offline.mjs`、`tools/verify.mjs`、`tools/smoke.mjs`、`.github/workflows/verify.yml`。
 
 ## 本機預覽、測試、建置及發布指令
 - 封存已發布舊版：`node tools/history.mjs <full-40-char-commit>`
@@ -32,6 +32,11 @@
 - 正式網址：`https://peterkuo.github.io/print-sheet/`
 
 ## 已測項目與結果、實機待測項目
+- 自動化驗收（2026-12-26，v003，依 `docs/REVIEW.md` 全量修繕）：
+  - **Top 1**：槽位內支援單指／滑鼠拖曳平移（`offsetX`/`offsetY` 歸一化比例，螢幕預覽與 300 DPI 匯出 1:1 同步）與雙指捏合／滾輪／滑桿縮放（`zoom` 0.5×～3×，僅存記憶體不落盤）；統一 `id-passbook` 前兩格 ID 為 `front`/`back`，切換「證件正反」與「證件+存摺」照片無痛延續。
+  - **Top 2**：修正 `@media print` 物理公釐鎖定（動態 `@page { size: Wmm Hmm; margin: 0; }` 與 `--print-w`/`--print-h`），徹底解決 4×6 直接列印被放大成 A4 問題；切換至 `photo-4x6` 時自動暫停浮水印並於切回證件版型自動恢復；將 `#btn-clear` 獨立移至 `.clear-row` 遠離高頻輸出鍵；單張移除亦支援 4.5s Undo（R099）。
+  - **Top 3**：移除白紙內重複的 `#paper-footer-mark`，將 `#paper-meta` 移至白紙外部正上方還原純淨「所見即所印」；改採紙張外部情境式微調工具條 `#slot-editor-bar`（零遮擋預覽、全按鈕 ≥ 44×44px、以明確短字「滿版／完整」取代 `⤢`/`⤡`），`.chip-btn` 補齊 44px 熱區，Toast 升級 R098 `popover="manual"` Top Layer，PDF 匯出成功後附帶輕量「分享」出口，同步補齊 18 語系與重建 `offline.html`。
+  - 測試結果：`node --test tools/verify.mjs`（10/10 PASS）、`stability-lint.mjs print-sheet`（0 error, 0 warn）、`stability-smoke.mjs print-sheet`（5/5 gates PASS）。
 - 自動化驗收（2026-12-25，v002）：
   - `tools/verify.mjs`（9 項：JS 語法、版號與 R042/R053/OG/零 CDN、離線單檔一致、18 語系鍵值齊備、目錄名 18 語系、歷史索引與實體檔、CSS tokens + reduced-motion、PDF 1.4 `/MediaBox` 單元測試）：PASS（9/9）。
   - 無頭 Edge CDP 煙霧測試（桌面 `1280x800` `zh-TW`、手機 `390x844` `zh-TW`、`ar` RTL、單檔 `offline.html` `file://`、歷史封存 `history/v001.html`）：PASS（0 `console.error`/0 `pageerror`/0 HTTP≥400、0 水平溢位、觸控目標 ≥ 44px、拖放上傳＋清空 Undo＋`schemaVersion: 1` 重整還原＋損毀 JSON 自癒＋全域錯誤列＋R053 分享複製＋1.8s Toast 零版面偏移＋`?`/`Esc` 焦點歸還）。

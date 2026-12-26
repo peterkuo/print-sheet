@@ -65,7 +65,7 @@ const messages = {
     removeTitle: 'Remove photo',
     helpTitle: 'How to use',
     helpP1: '<strong>Add photos:</strong> Tap any dashed frame to take or choose a photo (drag and drop works on desktop). Photos align automatically to true millimeter dimensions.',
-    helpP2: '<strong>Adjust & protect:</strong> Use the corner buttons to <strong>rotate 90°</strong>, toggle <strong>fill/fit</strong>, or remove a photo. Turn on <strong>Watermark</strong> for diagonal text and <strong>B&W Photocopy</strong> for crisp black-and-white prints.',
+    helpP2: '<strong>Adjust & protect:</strong> Drag any photo to align and pinch/scroll to zoom, or tap it to open the bar below the sheet to <strong>rotate 90°</strong>, toggle <strong>Fill/Fit</strong>, replace, or remove. Turn on <strong>Watermark</strong> for diagonal text and <strong>B&W Photocopy</strong> for crisp black-and-white prints.',
     helpP3: '<strong>Print at 1:1 scale:</strong> Tap <strong>Download Print PDF</strong> for a 300 DPI true-size PDF (print at "Actual size / 100%"). The 4×6 layout tiles 1 portrait into 8 standard 35×45 mm photos.',
     helpP4: '<strong>Privacy & offline:</strong> Everything runs <strong>locally in your browser</strong> with zero uploads. Photos stay in memory only and vanish when you reload or close the page.',
     helpP5: '<strong>Add to Home Screen:</strong> In iPhone/iPad Safari tap Share → <strong>Add to Home Screen</strong>; in Android Chrome tap Menu → <strong>Install app</strong>.',
@@ -92,7 +92,18 @@ const messages = {
     errorReloadBtn: 'Reload',
     pastVersions: 'Previous versions',
     pastVersionsEmpty: 'No archived versions yet.',
-    shortcutHint: 'Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy'
+    shortcutHint: 'Shortcuts: ? Help · Esc Close · Ctrl/⌘+S Save offline copy',
+    zoomOutTitle: 'Zoom out',
+    zoomInTitle: 'Zoom in',
+    zoomResetBtn: 'Reset',
+    fitCoverShort: 'Fill',
+    fitContainShort: 'Fit',
+    replaceBtn: 'Replace',
+    removeShortBtn: 'Remove',
+    dragZoomHint: 'Drag to align · Pinch or scroll to zoom',
+    toastWatermarkPausedPhoto: 'Watermark paused for ID photos (turn on manually if needed).',
+    toastPhotoRemoved: 'Photo removed.',
+    shareShortBtn: 'Share'
   },
   'zh-TW': {
     appName: '影印台紙',
@@ -137,7 +148,7 @@ const messages = {
     removeTitle: '移除此張照片',
     helpTitle: '使用說明',
     helpP1: '<strong>放入照片：</strong>點選紙面上的虛線框即可拍照或選取照片（電腦可直接拖放進框）。系統會依真實公釐尺寸自動對齊。',
-    helpP2: '<strong>微調與浮水印：</strong>放入後可點右上角<strong>旋轉 90°</strong>、切換<strong>滿版／完整顯示</strong>或移除。開啟<strong>防盜浮水印</strong>會加上斜紋文字；<strong>黑白影印風</strong>可提亮底色，超商印黑白更清晰省錢。',
+    helpP2: '<strong>對位微調與浮水印：</strong>放入後可直接<strong>拖曳對位、雙指或滾輪縮放</strong>，點選照片可在紙張下方開啟工具列<strong>旋轉 90°</strong>、切換<strong>滿版／完整</strong>、更換或移除。開啟<strong>防盜浮水印</strong>會加上斜紋文字；<strong>黑白影印風</strong>可提亮底色，超商印黑白更清晰省錢。',
     helpP3: '<strong>超商 1:1 列印：</strong>按<strong>下載可列印 PDF</strong> 產出 300 DPI 實尺寸檔案，列印時選「實際大小／100%」即為 1:1。大頭照 4×6 只需選 1 張，自動排滿 8 張 2 吋照。',
     helpP4: '<strong>隱私與離線安心：</strong>所有處理都在<strong>本機瀏覽器完成</strong>、零上傳。照片僅存記憶體，重整或關閉網頁自動清空。',
     helpP5: '<strong>加入主畫面：</strong>iPhone／iPad Safari 點「分享」→「<strong>加入主畫面</strong>」；Android Chrome 點選單 →「<strong>安裝並建立捷徑</strong>」。',
@@ -164,7 +175,18 @@ const messages = {
     errorReloadBtn: '重新載入',
     pastVersions: '歷史版本',
     pastVersionsEmpty: '尚無歷史版本。',
-    shortcutHint: '快捷鍵：? 說明 · Esc 關閉 · Ctrl/⌘+S 下載離線單檔'
+    shortcutHint: '快捷鍵：? 說明 · Esc 關閉 · Ctrl/⌘+S 下載離線單檔',
+    zoomOutTitle: '縮小',
+    zoomInTitle: '放大',
+    zoomResetBtn: '重置',
+    fitCoverShort: '滿版',
+    fitContainShort: '完整',
+    replaceBtn: '更換',
+    removeShortBtn: '移除',
+    dragZoomHint: '拖曳對位 · 雙指或滾輪縮放',
+    toastWatermarkPausedPhoto: '大頭照模式已暫停浮水印（如需可手動開啟）。',
+    toastPhotoRemoved: '已移除此張照片。',
+    shareShortBtn: '分享'
   },
   'zh-CN': {
     appName: '复印台纸',
@@ -209,7 +231,7 @@ const messages = {
     removeTitle: '移除此照片',
     helpTitle: '使用说明',
     helpP1: '<strong>放入照片：</strong>点击纸面上的虚线框即可拍照或选择照片（电脑支持直接拖入），按真实毫米尺寸自动对齐。',
-    helpP2: '<strong>微调与水印：</strong>放入后可点右上角<strong>旋转 90°</strong>、切换<strong>铺满／完整显示</strong>或移除。开启<strong>防盗水印</strong>添加斜纹文字，<strong>黑白复印风</strong>让打印更清晰。',
+    helpP2: '<strong>对齐微调与水印：</strong>放入后可直接<strong>拖动对齐、双指或滚轮缩放</strong>，点击照片可在纸张下方打开工具栏<strong>旋转 90°</strong>、切换<strong>铺满／完整</strong>、更换或移除。开启<strong>防盗水印</strong>添加斜纹文字，<strong>黑白复印风</strong>让打印更清晰。',
     helpP3: '<strong>1:1 实尺寸打印：</strong>点击<strong>下载可打印 PDF</strong> 生成 300 DPI 标准尺寸文件，打印时选“实际大小／100%”。4×6 版式只需选 1 张，自动排满 8 张 2 寸照。',
     helpP4: '<strong>隐私与离线：</strong>全部在<strong>本地浏览器完成</strong>、零上传。照片仅存内存，刷新或关闭页面即自动清空。',
     helpP5: '<strong>添加到主屏幕：</strong>iPhone／iPad Safari 点“分享”→“<strong>添加到主屏幕</strong>”；Android Chrome 点菜单 →“<strong>安装应用</strong>”。',
@@ -236,7 +258,18 @@ const messages = {
     errorReloadBtn: '重新加载',
     pastVersions: '历史版本',
     pastVersionsEmpty: '暂无历史版本。',
-    shortcutHint: '快捷键：? 帮助 · Esc 关闭 · Ctrl/⌘+S 下载离线单文件'
+    shortcutHint: '快捷键：? 帮助 · Esc 关闭 · Ctrl/⌘+S 下载离线单文件',
+    zoomOutTitle: '缩小',
+    zoomInTitle: '放大',
+    zoomResetBtn: '重置',
+    fitCoverShort: '铺满',
+    fitContainShort: '完整',
+    replaceBtn: '更换',
+    removeShortBtn: '移除',
+    dragZoomHint: '拖动对齐 · 双指或滚轮缩放',
+    toastWatermarkPausedPhoto: '证件照模式已暂停水印（如需可手动开启）。',
+    toastPhotoRemoved: '已移除此照片。',
+    shareShortBtn: '分享'
   },
   ja: {
     appName: '印刷レイアウト紙',
@@ -308,7 +341,18 @@ const messages = {
     errorReloadBtn: '再読み込み',
     pastVersions: '過去のバージョン',
     pastVersionsEmpty: 'まだアーカイブはありません。',
-    shortcutHint: 'ショートカット：? ヘルプ · Esc 閉じる · Ctrl/⌘+S オフライン保存'
+    shortcutHint: 'ショートカット：? ヘルプ · Esc 閉じる · Ctrl/⌘+S オフライン保存',
+    zoomOutTitle: '縮小',
+    zoomInTitle: '拡大',
+    zoomResetBtn: 'リセット',
+    fitCoverShort: '全面',
+    fitContainShort: '全体',
+    replaceBtn: '変更',
+    removeShortBtn: '削除',
+    dragZoomHint: 'ドラッグで位置調整・ピンチ／ホイールで拡大縮小',
+    toastWatermarkPausedPhoto: '証明写真モードでは透かしを一時停止しました（必要なら手動でオン）。',
+    toastPhotoRemoved: '写真を削除しました。',
+    shareShortBtn: '共有'
   },
   ko: {
     appName: '인쇄 배치지',
@@ -380,7 +424,18 @@ const messages = {
     errorReloadBtn: '새로고침',
     pastVersions: '이전 버전',
     pastVersionsEmpty: '보관된 버전이 없습니다.',
-    shortcutHint: '단축키: ? 도움말 · Esc 닫기 · Ctrl/⌘+S 오프라인 저장'
+    shortcutHint: '단축키: ? 도움말 · Esc 닫기 · Ctrl/⌘+S 오프라인 저장',
+    zoomOutTitle: '축소',
+    zoomInTitle: '확대',
+    zoomResetBtn: '초기화',
+    fitCoverShort: '채우기',
+    fitContainShort: '맞춤',
+    replaceBtn: '교체',
+    removeShortBtn: '제거',
+    dragZoomHint: '드래그로 위치 맞춤 · 핀치 또는 휠로 확대/축소',
+    toastWatermarkPausedPhoto: '증명사진 모드에서 워터마크를 일시 중지했습니다(필요시 수동 켜기).',
+    toastPhotoRemoved: '사진을 제거했습니다.',
+    shareShortBtn: '공유'
   },
   es: {
     appName: 'Hoja de Impresión',
@@ -452,7 +507,18 @@ const messages = {
     errorReloadBtn: 'Recargar',
     pastVersions: 'Versiones anteriores',
     pastVersionsEmpty: 'Aún no hay versiones archivadas.',
-    shortcutHint: 'Atajos: ? Ayuda · Esc Cerrar · Ctrl/⌘+S Guardar copia offline'
+    shortcutHint: 'Atajos: ? Ayuda · Esc Cerrar · Ctrl/⌘+S Guardar copia offline',
+    zoomOutTitle: 'Alejar',
+    zoomInTitle: 'Acercar',
+    zoomResetBtn: 'Restablecer',
+    fitCoverShort: 'Llenar',
+    fitContainShort: 'Ajustar',
+    replaceBtn: 'Cambiar',
+    removeShortBtn: 'Quitar',
+    dragZoomHint: 'Arrastra para alinear · Pellizca o usa la rueda para zoom',
+    toastWatermarkPausedPhoto: 'Marca de agua pausada para fotos de carné (actívala si la necesitas).',
+    toastPhotoRemoved: 'Foto eliminada.',
+    shareShortBtn: 'Compartir'
   },
   pt: {
     appName: 'Folha de Impressão',
@@ -524,7 +590,18 @@ const messages = {
     errorReloadBtn: 'Recarregar',
     pastVersions: 'Versões anteriores',
     pastVersionsEmpty: 'Ainda não há versões arquivadas.',
-    shortcutHint: 'Atalhos: ? Ajuda · Esc Fechar · Ctrl/⌘+S Salvar cópia offline'
+    shortcutHint: 'Atalhos: ? Ajuda · Esc Fechar · Ctrl/⌘+S Salvar cópia offline',
+    zoomOutTitle: 'Diminuir zoom',
+    zoomInTitle: 'Aumentar zoom',
+    zoomResetBtn: 'Redefinir',
+    fitCoverShort: 'Preencher',
+    fitContainShort: 'Ajustar',
+    replaceBtn: 'Trocar',
+    removeShortBtn: 'Remover',
+    dragZoomHint: 'Arraste para alinhar · Pinça ou roda para zoom',
+    toastWatermarkPausedPhoto: 'Marca d\'água pausada para fotos 3×4/2" (ative se precisar).',
+    toastPhotoRemoved: 'Foto removida.',
+    shareShortBtn: 'Compartilhar'
   },
   fr: {
     appName: 'Feuille d’impression',
@@ -596,7 +673,18 @@ const messages = {
     errorReloadBtn: 'Recharger',
     pastVersions: 'Versions précédentes',
     pastVersionsEmpty: 'Aucune version archivée.',
-    shortcutHint: 'Raccourcis : ? Aide · Esc Fermer · Ctrl/⌘+S Enregistrer hors ligne'
+    shortcutHint: 'Raccourcis : ? Aide · Esc Fermer · Ctrl/⌘+S Enregistrer hors ligne',
+    zoomOutTitle: 'Zoom arrière',
+    zoomInTitle: 'Zoom avant',
+    zoomResetBtn: 'Réinitialiser',
+    fitCoverShort: 'Remplir',
+    fitContainShort: 'Ajuster',
+    replaceBtn: 'Changer',
+    removeShortBtn: 'Supprimer',
+    dragZoomHint: 'Glisser pour aligner · Pincer ou molette pour zoomer',
+    toastWatermarkPausedPhoto: 'Filigrane en pause pour les photos d\'identité (réactivez si besoin).',
+    toastPhotoRemoved: 'Photo supprimée.',
+    shareShortBtn: 'Partager'
   },
   de: {
     appName: 'Druckbogen',
@@ -668,7 +756,18 @@ const messages = {
     errorReloadBtn: 'Neu laden',
     pastVersions: 'Frühere Versionen',
     pastVersionsEmpty: 'Noch keine archivierten Versionen.',
-    shortcutHint: 'Tastenkürzel: ? Hilfe · Esc Schließen · Ctrl/⌘+S Offline speichern'
+    shortcutHint: 'Tastenkürzel: ? Hilfe · Esc Schließen · Ctrl/⌘+S Offline speichern',
+    zoomOutTitle: 'Verkleinern',
+    zoomInTitle: 'Vergrößern',
+    zoomResetBtn: 'Zurücksetzen',
+    fitCoverShort: 'Füllen',
+    fitContainShort: 'Einpassen',
+    replaceBtn: 'Ersetzen',
+    removeShortBtn: 'Entfernen',
+    dragZoomHint: 'Ziehen zum Ausrichten · Zoomen per Geste oder Mausrad',
+    toastWatermarkPausedPhoto: 'Wasserzeichen für Passfotos pausiert (bei Bedarf manuell aktivieren).',
+    toastPhotoRemoved: 'Foto entfernt.',
+    shareShortBtn: 'Teilen'
   },
   it: {
     appName: 'Foglio di Stampa',
@@ -740,7 +839,18 @@ const messages = {
     errorReloadBtn: 'Ricarica',
     pastVersions: 'Versioni precedenti',
     pastVersionsEmpty: 'Nessuna versione archiviata.',
-    shortcutHint: 'Scorciatoie: ? Aiuto · Esc Chiudi · Ctrl/⌘+S Salva offline'
+    shortcutHint: 'Scorciatoie: ? Aiuto · Esc Chiudi · Ctrl/⌘+S Salva offline',
+    zoomOutTitle: 'Riduci',
+    zoomInTitle: 'Ingrandisci',
+    zoomResetBtn: 'Ripristina',
+    fitCoverShort: 'Riempi',
+    fitContainShort: 'Adatta',
+    replaceBtn: 'Cambia',
+    removeShortBtn: 'Rimuovi',
+    dragZoomHint: 'Trascina per allineare · Pizzica o scorri per lo zoom',
+    toastWatermarkPausedPhoto: 'Filigrana in pausa per fototessere (attivala manualmente se serve).',
+    toastPhotoRemoved: 'Foto rimossa.',
+    shareShortBtn: 'Condividi'
   },
   ru: {
     appName: 'Лист для печати',
@@ -812,7 +922,18 @@ const messages = {
     errorReloadBtn: 'Перезагрузить',
     pastVersions: 'Предыдущие версии',
     pastVersionsEmpty: 'Архивных версий пока нет.',
-    shortcutHint: 'Клавиши: ? Справка · Esc Закрыть · Ctrl/⌘+S Сохранить офлайн'
+    shortcutHint: 'Клавиши: ? Справка · Esc Закрыть · Ctrl/⌘+S Сохранить офлайн',
+    zoomOutTitle: 'Уменьшить',
+    zoomInTitle: 'Увеличить',
+    zoomResetBtn: 'Сброс',
+    fitCoverShort: 'Заполнить',
+    fitContainShort: 'Вместить',
+    replaceBtn: 'Заменить',
+    removeShortBtn: 'Удалить',
+    dragZoomHint: 'Перетащите для выравнивания · Зум щипком или колесом',
+    toastWatermarkPausedPhoto: 'Водяной знак приостановлен для фото на документы.',
+    toastPhotoRemoved: 'Фото удалено.',
+    shareShortBtn: 'Поделиться'
   },
   tr: {
     appName: 'Baskı Sayfası',
@@ -884,7 +1005,18 @@ const messages = {
     errorReloadBtn: 'Yenile',
     pastVersions: 'Önceki sürümler',
     pastVersionsEmpty: 'Henüz arşivlenmiş sürüm yok.',
-    shortcutHint: 'Kısayollar: ? Yardım · Esc Kapat · Ctrl/⌘+S Çevrimdışı kaydet'
+    shortcutHint: 'Kısayollar: ? Yardım · Esc Kapat · Ctrl/⌘+S Çevrimdışı kaydet',
+    zoomOutTitle: 'Uzaklaştır',
+    zoomInTitle: 'Yakınlaştır',
+    zoomResetBtn: 'Sıfırla',
+    fitCoverShort: 'Doldur',
+    fitContainShort: 'Sığdır',
+    replaceBtn: 'Değiştir',
+    removeShortBtn: 'Kaldır',
+    dragZoomHint: 'Hizalamak için sürükle · Yakınlaştırmak için kıstır veya kaydır',
+    toastWatermarkPausedPhoto: 'Vesikalık modunda filigran duraklatıldı (gerekirse elle açın).',
+    toastPhotoRemoved: 'Fotoğraf kaldırıldı.',
+    shareShortBtn: 'Paylaş'
   },
   ar: {
     appName: 'ورقة الطباعة',
@@ -956,7 +1088,18 @@ const messages = {
     errorReloadBtn: 'إعادة التحميل',
     pastVersions: 'الإصدارات السابقة',
     pastVersionsEmpty: 'لا توجد إصدارات مؤرشفة بعد.',
-    shortcutHint: 'الاختصارات: ? مساعدة · Esc إغلاق · Ctrl/⌘+S حفظ نسخة دون إنترنت'
+    shortcutHint: 'الاختصارات: ? مساعدة · Esc إغلاق · Ctrl/⌘+S حفظ نسخة دون إنترنت',
+    zoomOutTitle: 'تصغير',
+    zoomInTitle: 'تكبير',
+    zoomResetBtn: 'إعادة ضبط',
+    fitCoverShort: 'ملء',
+    fitContainShort: 'احتواء',
+    replaceBtn: 'تبديل',
+    removeShortBtn: 'حذف',
+    dragZoomHint: 'اسحب للمحاذاة · قرّب بالأصابع أو بعجلة الفأرة للتكبير',
+    toastWatermarkPausedPhoto: 'تم إيقاف العلامة المائية لصور الهوية (يمكنك تفعيلها يدويًا).',
+    toastPhotoRemoved: 'تمت إزالة الصورة.',
+    shareShortBtn: 'مشاركة'
   },
   hi: {
     appName: 'प्रिंट शीट',
@@ -1028,7 +1171,18 @@ const messages = {
     errorReloadBtn: 'रीलोड करें',
     pastVersions: 'पिछले संस्करण',
     pastVersionsEmpty: 'अभी कोई संग्रहीत संस्करण नहीं है।',
-    shortcutHint: 'शॉर्टकट: ? मदद · Esc बंद करें · Ctrl/⌘+S ऑफ़लाइन सेव करें'
+    shortcutHint: 'शॉर्टकट: ? मदद · Esc बंद करें · Ctrl/⌘+S ऑफ़लाइन सेव करें',
+    zoomOutTitle: 'ज़ूम आउट',
+    zoomInTitle: 'ज़ूम इन',
+    zoomResetBtn: 'रीसेट',
+    fitCoverShort: 'भरें',
+    fitContainShort: 'फ़िट',
+    replaceBtn: 'बदलें',
+    removeShortBtn: 'हटाएं',
+    dragZoomHint: 'अलाइन करने के लिए खींचें · ज़ूम के लिए पिंच या स्क्रॉल करें',
+    toastWatermarkPausedPhoto: 'पासपोर्ट फ़ोटो के लिए वॉटरमार्क रोका गया (आवश्यक हो तो मैन्युअल चालू करें)।',
+    toastPhotoRemoved: 'फ़ोटो हटाई गई।',
+    shareShortBtn: 'साझा करें'
   },
   bn: {
     appName: 'প্রিন্ট শিট',
@@ -1100,7 +1254,18 @@ const messages = {
     errorReloadBtn: 'রিলোড',
     pastVersions: 'আগের সংস্করণ',
     pastVersionsEmpty: 'এখনো কোনো সংরক্ষিত সংস্করণ নেই।',
-    shortcutHint: 'শর্টকাট: ? সহায়তা · Esc বন্ধ · Ctrl/⌘+S অফলাইন সংরক্ষণ'
+    shortcutHint: 'শর্টকাট: ? সহায়তা · Esc বন্ধ · Ctrl/⌘+S অফলাইন সংরক্ষণ',
+    zoomOutTitle: 'জুম আউট',
+    zoomInTitle: 'জুম ইন',
+    zoomResetBtn: 'রিসেট',
+    fitCoverShort: 'পূরণ',
+    fitContainShort: 'ফিট',
+    replaceBtn: 'বদলান',
+    removeShortBtn: 'সরান',
+    dragZoomHint: 'মিলিয়ে নিতে টানুন · জুম করতে পিঞ্চ বা স্ক্রল করুন',
+    toastWatermarkPausedPhoto: 'পাসপোর্ট ছবির জন্য ওয়াটারমার্ক বিরতি দেওয়া হয়েছে (প্রয়োজনে চালু করুন)।',
+    toastPhotoRemoved: 'ছবি সরানো হয়েছে।',
+    shareShortBtn: 'শেয়ার'
   },
   id: {
     appName: 'Lembar Cetak',
@@ -1172,7 +1337,18 @@ const messages = {
     errorReloadBtn: 'Muat ulang',
     pastVersions: 'Versi sebelumnya',
     pastVersionsEmpty: 'Belum ada versi arsip.',
-    shortcutHint: 'Pintasan: ? Bantuan · Esc Tutup · Ctrl/⌘+S Simpan luring'
+    shortcutHint: 'Pintasan: ? Bantuan · Esc Tutup · Ctrl/⌘+S Simpan luring',
+    zoomOutTitle: 'Perkecil',
+    zoomInTitle: 'Perbesar',
+    zoomResetBtn: 'Reset',
+    fitCoverShort: 'Penuh',
+    fitContainShort: 'Pas',
+    replaceBtn: 'Ganti',
+    removeShortBtn: 'Hapus',
+    dragZoomHint: 'Seret untuk meratakan · Cubit atau gulir untuk zoom',
+    toastWatermarkPausedPhoto: 'Tanda air dijeda untuk pas foto (aktifkan manual jika perlu).',
+    toastPhotoRemoved: 'Foto dihapus.',
+    shareShortBtn: 'Bagikan'
   },
   vi: {
     appName: 'Trang In',
@@ -1244,7 +1420,18 @@ const messages = {
     errorReloadBtn: 'Tải lại',
     pastVersions: 'Phiên bản trước',
     pastVersionsEmpty: 'Chưa có phiên bản lưu trữ.',
-    shortcutHint: 'Phím tắt: ? Trợ giúp · Esc Đóng · Ctrl/⌘+S Lưu ngoại tuyến'
+    shortcutHint: 'Phím tắt: ? Trợ giúp · Esc Đóng · Ctrl/⌘+S Lưu ngoại tuyến',
+    zoomOutTitle: 'Thu nhỏ',
+    zoomInTitle: 'Phóng to',
+    zoomResetBtn: 'Đặt lại',
+    fitCoverShort: 'Lấp đầy',
+    fitContainShort: 'Vừa khung',
+    replaceBtn: 'Đổi ảnh',
+    removeShortBtn: 'Xóa',
+    dragZoomHint: 'Kéo để căn chỉnh · Chụm hoặc cuộn để thu phóng',
+    toastWatermarkPausedPhoto: 'Đã tạm tắt hình mờ cho ảnh thẻ (bật thủ công nếu cần).',
+    toastPhotoRemoved: 'Đã xóa ảnh.',
+    shareShortBtn: 'Chia sẻ'
   },
   th: {
     appName: 'กระดาษจัดพิมพ์',
@@ -1316,7 +1503,18 @@ const messages = {
     errorReloadBtn: 'โหลดใหม่',
     pastVersions: 'เวอร์ชันก่อนหน้า',
     pastVersionsEmpty: 'ยังไม่มีเวอร์ชันที่เก็บไว้',
-    shortcutHint: 'ทางลัด: ? วิธีใช้ · Esc ปิด · Ctrl/⌘+S บันทึกออฟไลน์'
+    shortcutHint: 'ทางลัด: ? วิธีใช้ · Esc ปิด · Ctrl/⌘+S บันทึกออฟไลน์',
+    zoomOutTitle: 'ซูมออก',
+    zoomInTitle: 'ซูมเข้า',
+    zoomResetBtn: 'รีเซ็ต',
+    fitCoverShort: 'เต็มกรอบ',
+    fitContainShort: 'พอดีภาพ',
+    replaceBtn: 'เปลี่ยนรูป',
+    removeShortBtn: 'ลบ',
+    dragZoomHint: 'ลากเพื่อจัดตำแหน่ง · จีบนิ้วหรือเลื่อนเมาส์เพื่อซูม',
+    toastWatermarkPausedPhoto: 'พักลายน้ำสำหรับโหมดรูปติดบัตร (เปิดเองได้หากต้องการ)',
+    toastPhotoRemoved: 'ลบรูปแล้ว',
+    shareShortBtn: 'แชร์'
   }
 };
 

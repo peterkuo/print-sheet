@@ -114,3 +114,15 @@ test('pdf-writer builds valid PDF 1.4 Blob with exact A4 mm-to-pt MediaBox', asy
   assert.ok(text.includes('/MediaBox [0 0 595.28 841.89]'), 'A4 MediaBox must be 595.28 × 841.89 pt');
   assert.ok(text.trimEnd().endsWith('%%EOF'), 'Must end with %%EOF');
 });
+
+test('v003 REVIEW fixes: shared front/back slots, clean paper surface, 4x6 print lock, popover toast', () => {
+  const html = read('index.html');
+  const app = read('app.js');
+  const css = read('style.css');
+  assert.ok(!html.includes('id="paper-footer-mark"'), 'Redundant paper-footer-mark must be removed');
+  assert.ok(html.indexOf('id="paper-meta"') < html.indexOf('id="paper-sheet"'), 'paper-meta must sit outside above paper-sheet');
+  assert.ok(html.includes('id="slot-editor-bar"'), 'Contextual slot editor bar must exist');
+  assert.ok(html.includes('popover="manual"'), 'R098 Top Layer popover toast must be enabled');
+  assert.ok(!app.includes("id: 'id1'") && !app.includes("id: 'id2'"), 'id-passbook must share front/back slot IDs');
+  assert.ok(app.includes('syncPrintPageRule') && css.includes('--print-w'), '4x6 print physical mm lock must be present');
+});

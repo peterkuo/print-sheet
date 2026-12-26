@@ -162,7 +162,8 @@ body {
 .primary-btn:focus-visible,
 .text-btn:focus-visible,
 .chip-btn:focus-visible,
-.slot-action-btn:focus-visible,
+.editor-btn:focus-visible,
+.slot-zoom-range:focus-visible,
 .sheet-slot:focus-visible,
 .other-apps-link:focus-visible,
 .secondary-pill-btn:focus-visible,
@@ -259,10 +260,12 @@ body {
   flex: 1;
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 260px;
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .paper-sheet {
@@ -278,7 +281,7 @@ body {
 /* A4 portrait: 210 / 297 */
 .paper-sheet[data-ratio="a4"] {
   aspect-ratio: 210 / 297;
-  height: min(50dvh, 470px);
+  height: min(49dvh, 460px);
   max-width: calc(100vw - 36px);
 }
 
@@ -286,33 +289,16 @@ body {
 .paper-sheet[data-ratio="4x6"] {
   aspect-ratio: 3 / 2;
   width: min(calc(100vw - 36px), 460px);
-  max-height: 46dvh;
+  max-height: 45dvh;
 }
 
 .paper-meta {
-  position: absolute;
-  top: 2.2%;
-  left: 0;
-  right: 0;
   text-align: center;
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
-  color: var(--ink-faint);
-  pointer-events: none;
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.paper-footer-mark {
-  position: absolute;
-  bottom: 1.8%;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 0.6rem;
-  letter-spacing: 0.05em;
-  color: var(--ink-faint);
-  opacity: 0.9;
-  pointer-events: none;
+  line-height: 1.3;
 }
 
 .paper-slots {
@@ -347,8 +333,22 @@ body {
 
 .sheet-slot.has-image {
   border-style: solid;
-  border-color: rgba(44, 41, 37, 0.14);
+  border-color: rgba(44, 41, 37, 0.16);
   background: #ffffff;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sheet-slot.has-image.is-dragging {
+  cursor: grabbing;
+}
+
+.sheet-slot.is-selected {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px rgba(61, 56, 50, 0.18);
+  z-index: 2;
 }
 
 .slot-placeholder {
@@ -388,46 +388,85 @@ body {
   pointer-events: none;
 }
 
-.slot-tools {
-  position: absolute;
-  top: 5px;
-  right: 5px;
+/* Contextual photo editor bar (outside paper, zero preview obstruction) */
+.slot-editor-bar {
+  width: min(100%, 540px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  padding: 6px 10px;
   display: flex;
-  gap: 8px;
-  z-index: 3;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.slot-action-btn {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(44, 41, 37, 0.82);
-  color: #ffffff;
-  font-size: 0.82rem;
-  line-height: 1;
+.slot-editor-bar[hidden] {
+  display: none;
+}
+
+.slot-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.slot-zoom-group,
+.slot-ops-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.editor-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  padding: 0;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-/* Expand touch target slightly without covering tiny 390px ID card previews */
-.slot-action-btn::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
+.editor-text-btn {
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0 10px;
 }
 
-.slot-action-btn:hover {
-  background: rgba(25, 23, 20, 0.92);
+.editor-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
 }
 
-.slot-action-btn:active {
-  transform: scale(0.92);
+.editor-btn:active {
+  transform: scale(0.96);
+}
+
+.slot-zoom-range {
+  width: 96px;
+  height: var(--tap-min);
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0 2px;
+}
+
+.slot-editor-hint {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
 }
 
 /* 4x6 photo sheet tiled preview */
@@ -557,13 +596,13 @@ body {
 }
 
 .chip-btn {
-  min-height: 38px;
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   background: #ffffff;
   color: var(--ink-muted);
   border-radius: var(--radius-pill);
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 8px 14px;
+  font-size: 0.82rem;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -641,14 +680,29 @@ body {
   color: var(--danger);
 }
 
+.clear-row {
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.clear-btn {
+  width: 100%;
+  font-size: 0.84rem;
+}
+
 .dot-sep {
   color: var(--border-strong);
   font-size: 0.8rem;
 }
 
-/* Toast (fixed overlay, zero layout shift, smooth fade) */
+/* Toast (Top Layer popover + fixed fallback, zero layout shift, smooth fade) */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: none;
   left: 50%;
   bottom: calc(var(--safe-bottom) + 22px);
   transform: translate(-50%, 8px);
@@ -658,7 +712,7 @@ body {
   border-radius: var(--radius-pill);
   font-size: 0.86rem;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-  z-index: 120;
+  z-index: 200;
   max-width: calc(100vw - 32px);
   display: inline-flex;
   align-items: center;
@@ -667,6 +721,10 @@ body {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.toast:popover-open {
+  display: inline-flex;
 }
 
 .toast.is-visible {
@@ -1141,14 +1199,18 @@ body {
 
   .print-only-container {
     display: block !important;
-    width: 100%;
-    height: 100%;
+    width: var(--print-w, 210mm);
+    height: var(--print-h, 297mm);
+    margin: 0;
+    padding: 0;
   }
 
   .print-only-container img {
     display: block;
-    width: 100%;
-    height: auto;
+    width: var(--print-w, 210mm);
+    height: var(--print-h, 297mm);
+    max-width: none;
+    object-fit: contain;
   }
 }
 

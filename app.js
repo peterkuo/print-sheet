@@ -35,8 +35,8 @@
       pxH: 3508,
       metaKey: 'metaA4Exact',
       slots: [
-        { id: 'id1', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 13.4, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
-        { id: 'id2', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 111.0, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'front', labelKey: 'slotFront', dim: '85.6 × 54 mm', x: 13.4, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
+        { id: 'back', labelKey: 'slotBack', dim: '85.6 × 54 mm', x: 111.0, y: 44, w: 85.6, h: 54, defaultFit: 'cover' },
         { id: 'book', labelKey: 'slotBook', dim: '160 × 105 mm', x: 25, y: 124, w: 160, h: 105, defaultFit: 'contain' }
       ]
     },
@@ -81,10 +81,12 @@
     watermarkEnabled: false,
     watermarkText: '',
     watermarkCustom: false,
+    watermarkAutoPausedForPhoto: false,
     bwEnabled: false,
     photos: {},
     lastCleared: null,
     activeSlotId: null,
+    selectedSlotId: null,
     toastTimer: null,
     toastAction: null
   };
@@ -93,9 +95,20 @@
     versionBadge: document.getElementById('version-badge'),
     templateBarMobile: document.getElementById('template-bar-mobile'),
     templateBarDesktop: document.getElementById('template-bar-desktop'),
+    paperStage: document.getElementById('paper-stage'),
     paperSheet: document.getElementById('paper-sheet'),
     paperMeta: document.getElementById('paper-meta'),
     paperSlots: document.getElementById('paper-slots'),
+    slotEditorBar: document.getElementById('slot-editor-bar'),
+    slotZoomOut: document.getElementById('slot-zoom-out'),
+    slotZoomRange: document.getElementById('slot-zoom-range'),
+    slotZoomIn: document.getElementById('slot-zoom-in'),
+    slotResetBtn: document.getElementById('slot-reset-btn'),
+    slotRotateBtn: document.getElementById('slot-rotate-btn'),
+    slotFitBtn: document.getElementById('slot-fit-btn'),
+    slotReplaceBtn: document.getElementById('slot-replace-btn'),
+    slotRemoveBtn: document.getElementById('slot-remove-btn'),
+    slotEditorClose: document.getElementById('slot-editor-close'),
     toggleWatermark: document.getElementById('toggle-watermark'),
     toggleBw: document.getElementById('toggle-bw'),
     watermarkDrawer: document.getElementById('watermark-drawer'),
@@ -110,6 +123,7 @@
     toast: document.getElementById('toast'),
     toastText: document.getElementById('toast-text'),
     toastActionBtn: document.getElementById('toast-action-btn'),
+    printOnlyContainer: document.getElementById('print-only-container'),
     printOnlyImg: document.getElementById('print-only-img'),
     helpBtn: document.getElementById('help-btn'),
     helpModal: document.getElementById('help-modal'),
@@ -125,6 +139,10 @@
     errorReloadBtn: document.getElementById('error-reload-btn'),
     errorDismissBtn: document.getElementById('error-dismiss-btn')
   };
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
 
   function safeStorageGet(key) {
     try {
@@ -260,6 +278,13 @@
     els.helpBtn.setAttribute('aria-label', t('helpLabel'));
     els.helpCloseBtn.setAttribute('aria-label', t('closeLabel'));
     if (els.errorDismissBtn) els.errorDismissBtn.setAttribute('aria-label', t('closeLabel'));
+    if (els.slotZoomOut) els.slotZoomOut.setAttribute('aria-label', t('zoomOutTitle'));
+    if (els.slotZoomIn) els.slotZoomIn.setAttribute('aria-label', t('zoomInTitle'));
+    if (els.slotRotateBtn) {
+      els.slotRotateBtn.setAttribute('aria-label', t('rotateTitle'));
+      els.slotRotateBtn.title = t('rotateTitle');
+    }
+    if (els.slotEditorClose) els.slotEditorClose.setAttribute('aria-label', t('closeLabel'));
     els.watermarkInput.placeholder = t('watermarkPlaceholder');
     if (els.otherAppsLink) {
       els.otherAppsLink.setAttribute('aria-label', t('otherAppsAria'));
@@ -287,6 +312,11 @@
     state.toastAction = null;
     els.toast.classList.remove('is-visible');
     if (els.toastActionBtn) els.toastActionBtn.hidden = true;
+    if (typeof els.toast.hidePopover === 'function') {
+      try {
+        els.toast.hidePopover();
+      } catch (_) {}
+    }
   }
 
   function showToast(msg, options) {
@@ -307,6 +337,11 @@
       }
     }
 
+    if (typeof els.toast.showPopover === 'function') {
+      try {
+        els.toast.showPopover();
+      } catch (_) {}
+    }
     els.toast.classList.add('is-visible');
     state.toastTimer = setTimeout(() => {
       hideToast();
@@ -333,6 +368,29 @@
     els.btnClear.disabled = !hasAnyPhotoInCurrentTemplate();
   }
 
+  function switchTemplate(nextId) {
+    if (state.templateId === nextId) return;
+    const prevTpl = getCurrentTemplate();
+    state.templateId = nextId;
+    const nextTpl = getCurrentTemplate();
+
+    // Auto-pause watermark when entering 4x6 portrait photo mode to avoid stamping faces.
+    if (!prevTpl.tiled2Inch && nextTpl.tiled2Inch && state.watermarkEnabled) {
+      state.watermarkEnabled = false;
+      state.watermarkAutoPausedForPhoto = true;
+      showToast(t('toastWatermarkPausedPhoto'), { duration: 3000 });
+    } else if (prevTpl.tiled2Inch && !nextTpl.tiled2Inch && state.watermarkAutoPausedForPhoto) {
+      state.watermarkEnabled = true;
+      state.watermarkAutoPausedForPhoto = false;
+    }
+
+    if (state.selectedSlotId && !nextTpl.slots.some((s) => s.id === state.selectedSlotId)) {
+      state.selectedSlotId = null;
+    }
+    savePrefs();
+    renderAll();
+  }
+
   function renderTemplateBars() {
     const containers = [els.templateBarMobile, els.templateBarDesktop];
     for (const container of containers) {
@@ -345,12 +403,7 @@
         btn.setAttribute('aria-selected', tpl.id === state.templateId ? 'true' : 'false');
         btn.dataset.templateId = tpl.id;
         btn.textContent = t(tpl.nameKey);
-        btn.addEventListener('click', () => {
-          if (state.templateId === tpl.id) return;
-          state.templateId = tpl.id;
-          savePrefs();
-          renderAll();
-        });
+        btn.addEventListener('click', () => switchTemplate(tpl.id));
         container.appendChild(btn);
       }
     }
@@ -363,12 +416,16 @@
     const srcW = isQuarterTurn ? img.naturalHeight : img.naturalWidth;
     const srcH = isQuarterTurn ? img.naturalWidth : img.naturalHeight;
 
-    const scale = entry.fit === 'contain'
+    const baseScale = entry.fit === 'contain'
       ? Math.min(dw / srcW, dh / srcH)
       : Math.max(dw / srcW, dh / srcH);
+    const zoom = clamp(typeof entry.zoom === 'number' ? entry.zoom : 1, 0.5, 3);
+    const scale = baseScale * zoom;
 
     const drawW = img.naturalWidth * scale;
     const drawH = img.naturalHeight * scale;
+    const tx = clamp(typeof entry.offsetX === 'number' ? entry.offsetX : 0, -1.5, 1.5) * dw;
+    const ty = clamp(typeof entry.offsetY === 'number' ? entry.offsetY : 0, -1.5, 1.5) * dh;
 
     ctx.save();
     ctx.beginPath();
@@ -379,7 +436,7 @@
       ctx.filter = 'grayscale(100%) contrast(1.28) brightness(1.06)';
     }
 
-    ctx.translate(dx + dw / 2, dy + dh / 2);
+    ctx.translate(dx + dw / 2 + tx, dy + dh / 2 + ty);
     ctx.rotate((rot * Math.PI) / 180);
     ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
@@ -470,6 +527,192 @@
     return slot.labelNum ? `${base} ${slot.labelNum}` : base;
   }
 
+  function redrawSlotCanvas(slotId) {
+    const tpl = getCurrentTemplate();
+    const slot = tpl.slots.find((s) => s.id === slotId);
+    const entry = state.photos[slotId];
+    if (!slot || !entry) return;
+    const slotEl = els.paperSlots.querySelector(`.sheet-slot[data-slot-id="${slotId}"]`);
+    const canvas = slotEl && slotEl.querySelector('.slot-canvas');
+    if (canvas) renderSlotCanvas(canvas, slot, entry, tpl);
+  }
+
+  function updateSlotEditorUI() {
+    const tpl = getCurrentTemplate();
+    const valid = state.selectedSlotId &&
+      tpl.slots.some((s) => s.id === state.selectedSlotId) &&
+      Boolean(state.photos[state.selectedSlotId]);
+
+    if (!valid) {
+      state.selectedSlotId = null;
+    }
+
+    els.paperSlots.querySelectorAll('.sheet-slot').forEach((el) => {
+      el.classList.toggle('is-selected', Boolean(state.selectedSlotId && el.dataset.slotId === state.selectedSlotId));
+    });
+
+    if (!els.slotEditorBar) return;
+    if (!state.selectedSlotId) {
+      els.slotEditorBar.hidden = true;
+      return;
+    }
+
+    const entry = state.photos[state.selectedSlotId];
+    els.slotEditorBar.hidden = false;
+    if (els.slotZoomRange) {
+      els.slotZoomRange.value = String(Math.round(clamp(entry.zoom || 1, 0.5, 3) * 100));
+    }
+    if (els.slotFitBtn) {
+      const isCover = entry.fit !== 'contain';
+      els.slotFitBtn.textContent = isCover ? t('fitCoverShort') : t('fitContainShort');
+      const fullTitle = isCover ? t('fitCoverTitle') : t('fitContainTitle');
+      els.slotFitBtn.title = fullTitle;
+      els.slotFitBtn.setAttribute('aria-label', fullTitle);
+    }
+  }
+
+  function openSlotPicker(slotId) {
+    state.activeSlotId = slotId;
+    els.fileInput.value = '';
+    els.fileInput.click();
+  }
+
+  function attachSlotInteractions(slotEl, slot, entry, tpl, canvas) {
+    const pointers = new Map();
+    let dragStart = null;
+    let pinchStart = null;
+    let moved = false;
+
+    const getUnitSize = () => {
+      const rect = slotEl.getBoundingClientRect();
+      const unitW = Math.max(20, tpl.tiled2Inch ? rect.width / 4 : rect.width);
+      const unitH = Math.max(20, tpl.tiled2Inch ? rect.height / 2 : rect.height);
+      return { unitW, unitH };
+    };
+
+    const startPinch = () => {
+      const pts = [...pointers.values()];
+      if (pts.length < 2) return;
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      pinchStart = {
+        dist,
+        zoom: entry.zoom || 1,
+        midX,
+        midY,
+        offsetX: entry.offsetX || 0,
+        offsetY: entry.offsetY || 0
+      };
+      dragStart = null;
+    };
+
+    slotEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      slotEl.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        moved = false;
+        pinchStart = null;
+        dragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          offsetX: entry.offsetX || 0,
+          offsetY: entry.offsetY || 0
+        };
+      } else if (pointers.size === 2) {
+        moved = true;
+        startPinch();
+      }
+    });
+
+    slotEl.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size >= 2 && pinchStart) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const { unitW, unitH } = getUnitSize();
+        entry.zoom = clamp(pinchStart.zoom * (dist / pinchStart.dist), 0.5, 3);
+        entry.offsetX = clamp(pinchStart.offsetX + (midX - pinchStart.midX) / unitW, -1.5, 1.5);
+        entry.offsetY = clamp(pinchStart.offsetY + (midY - pinchStart.midY) / unitH, -1.5, 1.5);
+        if (state.selectedSlotId !== slot.id) {
+          state.selectedSlotId = slot.id;
+        }
+        updateSlotEditorUI();
+        renderSlotCanvas(canvas, slot, entry, tpl);
+        return;
+      }
+
+      if (pointers.size === 1 && dragStart) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (!moved && Math.hypot(dx, dy) > 4) {
+          moved = true;
+          slotEl.classList.add('is-dragging');
+          if (state.selectedSlotId !== slot.id) {
+            state.selectedSlotId = slot.id;
+            updateSlotEditorUI();
+          }
+        }
+        if (moved) {
+          const { unitW, unitH } = getUnitSize();
+          entry.offsetX = clamp(dragStart.offsetX + dx / unitW, -1.5, 1.5);
+          entry.offsetY = clamp(dragStart.offsetY + dy / unitH, -1.5, 1.5);
+          renderSlotCanvas(canvas, slot, entry, tpl);
+        }
+      }
+    });
+
+    const endPointer = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (slotEl.hasPointerCapture && slotEl.hasPointerCapture(e.pointerId)) {
+        try {
+          slotEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      if (pointers.size < 2) pinchStart = null;
+      if (pointers.size === 1) {
+        const [rem] = pointers.values();
+        dragStart = {
+          x: rem.x,
+          y: rem.y,
+          offsetX: entry.offsetX || 0,
+          offsetY: entry.offsetY || 0
+        };
+      }
+      if (pointers.size === 0) {
+        slotEl.classList.remove('is-dragging');
+        if (!moved) {
+          state.selectedSlotId = slot.id;
+          updateSlotEditorUI();
+        }
+        dragStart = null;
+      }
+    };
+
+    slotEl.addEventListener('pointerup', endPointer);
+    slotEl.addEventListener('pointercancel', endPointer);
+
+    slotEl.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openSlotPicker(slot.id);
+    });
+
+    slotEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.0015);
+      entry.zoom = clamp((entry.zoom || 1) * factor, 0.5, 3);
+      state.selectedSlotId = slot.id;
+      updateSlotEditorUI();
+      renderSlotCanvas(canvas, slot, entry, tpl);
+    }, { passive: false });
+  }
+
   function renderPaper() {
     const tpl = getCurrentTemplate();
     els.paperSheet.dataset.ratio = tpl.ratio;
@@ -497,49 +740,7 @@
         const canvas = document.createElement('canvas');
         canvas.className = 'slot-canvas';
         slotEl.appendChild(canvas);
-
-        const tools = document.createElement('div');
-        tools.className = 'slot-tools';
-
-        const btnRot = document.createElement('button');
-        btnRot.type = 'button';
-        btnRot.className = 'slot-action-btn';
-        btnRot.textContent = '↻';
-        btnRot.title = t('rotateTitle');
-        btnRot.setAttribute('aria-label', t('rotateTitle'));
-        btnRot.addEventListener('click', (e) => {
-          e.stopPropagation();
-          entry.rotate = (entry.rotate + 90) % 360;
-          renderPaper();
-        });
-
-        const btnFit = document.createElement('button');
-        btnFit.type = 'button';
-        btnFit.className = 'slot-action-btn';
-        btnFit.textContent = entry.fit === 'cover' ? '⤢' : '⤡';
-        btnFit.title = entry.fit === 'cover' ? t('fitCoverTitle') : t('fitContainTitle');
-        btnFit.setAttribute('aria-label', btnFit.title);
-        btnFit.addEventListener('click', (e) => {
-          e.stopPropagation();
-          entry.fit = entry.fit === 'cover' ? 'contain' : 'cover';
-          renderPaper();
-        });
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.className = 'slot-action-btn';
-        btnDel.textContent = '×';
-        btnDel.title = t('removeTitle');
-        btnDel.setAttribute('aria-label', t('removeTitle'));
-        btnDel.addEventListener('click', (e) => {
-          e.stopPropagation();
-          delete state.photos[slot.id];
-          renderAll();
-        });
-
-        tools.append(btnRot, btnFit, btnDel);
-        slotEl.appendChild(tools);
-
+        attachSlotInteractions(slotEl, slot, entry, tpl, canvas);
         requestAnimationFrame(() => renderSlotCanvas(canvas, slot, entry, tpl));
       } else {
         const placeholder = document.createElement('div');
@@ -555,19 +756,19 @@
         dim.textContent = slot.dim;
         placeholder.append(plus, lbl, dim);
         slotEl.appendChild(placeholder);
+
+        slotEl.addEventListener('click', () => openSlotPicker(slot.id));
       }
 
-      const openPicker = () => {
-        state.activeSlotId = slot.id;
-        els.fileInput.value = '';
-        els.fileInput.click();
-      };
-
-      slotEl.addEventListener('click', openPicker);
       slotEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openPicker();
+          if (state.photos[slot.id]) {
+            state.selectedSlotId = slot.id;
+            updateSlotEditorUI();
+          } else {
+            openSlotPicker(slot.id);
+          }
         }
       });
 
@@ -589,6 +790,8 @@
 
       els.paperSlots.appendChild(slotEl);
     }
+
+    updateSlotEditorUI();
   }
 
   function loadFileIntoSlot(file, slotId) {
@@ -604,8 +807,12 @@
         state.photos[slotId] = {
           img,
           rotate: 0,
-          fit: slot.defaultFit || 'cover'
+          fit: slot.defaultFit || 'cover',
+          zoom: 1,
+          offsetX: 0,
+          offsetY: 0
         };
+        state.selectedSlotId = slotId;
         renderAll();
       };
       img.onerror = () => showToast(t('toastLoadError'));
@@ -690,7 +897,11 @@
       tpl.pageH
     );
     triggerDownload(pdfBlob, `print-sheet-${tpl.id}-${formatDateStamp()}.pdf`);
-    showToast(t('toastPdfDone'));
+    showToast(t('toastPdfDone'), {
+      duration: 4200,
+      actionLabel: t('shareShortBtn'),
+      onAction: () => handleShare()
+    });
   }
 
   function handleExportJpg() {
@@ -705,11 +916,27 @@
     showToast(t('toastJpgDone'));
   }
 
+  function syncPrintPageRule(tpl) {
+    let styleEl = document.getElementById('print-page-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'print-page-style';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${tpl.pageW}mm ${tpl.pageH}mm; margin: 0; } }`;
+    if (els.printOnlyContainer) {
+      els.printOnlyContainer.style.setProperty('--print-w', `${tpl.pageW}mm`);
+      els.printOnlyContainer.style.setProperty('--print-h', `${tpl.pageH}mm`);
+    }
+  }
+
   function handlePrint() {
     if (!hasAnyPhotoInCurrentTemplate()) {
       showToast(t('toastNeedPhoto'));
       return;
     }
+    const tpl = getCurrentTemplate();
+    syncPrintPageRule(tpl);
     const canvas = renderExportCanvas();
     els.printOnlyImg.src = canvas.toDataURL('image/jpeg', 0.92);
     els.printOnlyImg.onload = () => {
@@ -729,6 +956,7 @@
       }
     }
     if (!count) return;
+    state.selectedSlotId = null;
     state.lastCleared = snapshot;
     renderAll();
     showToast(t('toastCleared'), {
@@ -861,6 +1089,7 @@
 
     els.toggleWatermark.addEventListener('change', () => {
       state.watermarkEnabled = els.toggleWatermark.checked;
+      state.watermarkAutoPausedForPhoto = false;
       savePrefs();
       updateControlsUI();
       renderPaper();
@@ -910,6 +1139,118 @@
       renderAll();
     });
 
+    const getSelectedEntry = () => (state.selectedSlotId ? state.photos[state.selectedSlotId] : null);
+
+    if (els.slotZoomOut) {
+      els.slotZoomOut.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Math.round(((entry.zoom || 1) - 0.1) * 100) / 100, 0.5, 3);
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotZoomIn) {
+      els.slotZoomIn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Math.round(((entry.zoom || 1) + 0.1) * 100) / 100, 0.5, 3);
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotZoomRange) {
+      els.slotZoomRange.addEventListener('input', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = clamp(Number(els.slotZoomRange.value) / 100, 0.5, 3);
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotResetBtn) {
+      els.slotResetBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.zoom = 1;
+        entry.offsetX = 0;
+        entry.offsetY = 0;
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotRotateBtn) {
+      els.slotRotateBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.rotate = ((entry.rotate || 0) + 90) % 360;
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotFitBtn) {
+      els.slotFitBtn.addEventListener('click', () => {
+        const entry = getSelectedEntry();
+        if (!entry) return;
+        entry.fit = entry.fit === 'cover' ? 'contain' : 'cover';
+        entry.zoom = 1;
+        entry.offsetX = 0;
+        entry.offsetY = 0;
+        updateSlotEditorUI();
+        redrawSlotCanvas(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotReplaceBtn) {
+      els.slotReplaceBtn.addEventListener('click', () => {
+        if (state.selectedSlotId) openSlotPicker(state.selectedSlotId);
+      });
+    }
+
+    if (els.slotRemoveBtn) {
+      els.slotRemoveBtn.addEventListener('click', () => {
+        const slotId = state.selectedSlotId;
+        if (!slotId || !state.photos[slotId]) return;
+        const removed = state.photos[slotId];
+        delete state.photos[slotId];
+        state.selectedSlotId = null;
+        state.lastCleared = { [slotId]: removed };
+        renderAll();
+        showToast(t('toastPhotoRemoved'), {
+          duration: UNDO_TOAST_MS,
+          actionLabel: t('toastUndo'),
+          onAction: () => {
+            if (!state.lastCleared) return;
+            Object.assign(state.photos, state.lastCleared);
+            state.lastCleared = null;
+            state.selectedSlotId = slotId;
+            renderAll();
+            showToast(t('toastRestored'));
+          },
+          onExpire: () => {
+            state.lastCleared = null;
+          }
+        });
+      });
+    }
+
+    if (els.slotEditorClose) {
+      els.slotEditorClose.addEventListener('click', () => {
+        state.selectedSlotId = null;
+        updateSlotEditorUI();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!state.selectedSlotId) return;
+      if (e.target.closest('.sheet-slot') || e.target.closest('#slot-editor-bar')) return;
+      state.selectedSlotId = null;
+      updateSlotEditorUI();
+    });
+
     els.btnExportPdf.addEventListener('click', handleExportPdf);
     els.btnExportJpg.addEventListener('click', handleExportJpg);
     els.btnPrint.addEventListener('click', handlePrint);
@@ -953,7 +1294,7 @@
 
   function init() {
     setupGlobalErrorHandlers();
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v002';
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v003';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
     if (els.offlineLink) {
       els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);
