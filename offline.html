@@ -69,6 +69,10 @@ body {
   overflow-x: hidden;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1249,7 +1253,7 @@ body {
     <header class="top-bar">
       <div class="brand-group">
         <h1 class="app-title" id="app-title" data-text="appName">Print Sheet</h1>
-        <span class="version-badge" dir="ltr" id="version-badge">v003 <span class="author-tag">by TaiOne</span></span>
+        <span class="version-badge" dir="ltr" id="version-badge">v004 <span class="author-tag">by TaiOne</span></span>
       </div>
       <div class="top-actions">
         <span class="privacy-pill" id="privacy-pill" data-text="privacyPill">Local only · No upload</span>
@@ -1421,7 +1425,7 @@ SOFTWARE.</pre></details> · TaiOne</p>
     </div>
   </div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -4396,7 +4400,7 @@ function resolveLocale(manualLang) {
 
   function init() {
     setupGlobalErrorHandlers();
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v003';
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v004';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
     if (els.offlineLink) {
       els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);

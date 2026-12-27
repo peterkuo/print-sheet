@@ -1294,7 +1294,7 @@
 
   function init() {
     setupGlobalErrorHandlers();
-    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v003';
+    const releaseStr = typeof RELEASE === 'string' ? RELEASE : 'v004';
     els.versionBadge.innerHTML = `${releaseStr} <span class="author-tag">by TaiOne</span>`;
     if (els.offlineLink) {
       els.offlineLink.setAttribute('download', `print-sheet-${releaseStr}.html`);
