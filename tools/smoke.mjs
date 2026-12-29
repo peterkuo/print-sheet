@@ -96,7 +96,7 @@ async function runBrowserSmoke() {
       if (!pdfBtnVisible) failures.push(`[${vp.name}] primary PDF button not visible`);
 
       // Help modal & R053 share button + Esc close
-      await page.keyboard.press('Shift+/');
+      await page.keyboard.press('?');
       await page.waitForSelector('#help-modal:not([hidden])', { timeout: 2000 });
       const shareVisible = await page.locator('#help-share-btn').isVisible();
       if (!shareVisible) failures.push(`[${vp.name}] R053 share button not visible in help modal`);
